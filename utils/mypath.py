@@ -7,7 +7,7 @@
 # License: Attribution-NonCommercial 4.0 International
 
 import os
-from socket import gethostname
+from socket import getfqdn
 
 PROJECT_ROOT_DIR = os.path.dirname(os.path.abspath(__file__)).split('/')[0]
 
@@ -19,9 +19,13 @@ class MyPath(object):
     @staticmethod
     def db_root_dir(database=''):
         db_root = '/path/to/databases/'
-        hostname = gethostname()
+        hostname = getfqdn()
         if hostname.startswith('adhara'):
             db_root = '/mnt/raid/ni/kashefy/data/'
+        elif 'hpc' in hostname:
+            db_root = '/beegfs/scratch/kashefy/data/'
+        elif hostname.startswith('node'):
+            db_root = '/work/kashef/data/'
 
         db_names = {'PASCAL_MT', 'NYUD_MT'}
 
