@@ -26,7 +26,7 @@ class ActivationSaver:
         np.save(fpath_act, self.activations)
 
     def to_file(self, acts):
-        print(self.layer_name, 'batch_count', self.batch_count)
+        # print(self.layer_name, 'batch_count', self.batch_count)
         fname_tmpl = 'activations_epoch-%06d_batch-%03d.npz'
         fpath_act = os.path.join(self.save_subdir, fname_tmpl % (self.epoch, self.batch_count))
         # print("Saving %s to %s." % (acts.shape, fpath_act))
@@ -44,6 +44,7 @@ class ActivationSaver:
 
     def cleanup(self):
         if self.handle is not None:
+            print("cleanup hook after ", self.batch_count)
             del self.handle
         del self.activations
         self.activations = []
