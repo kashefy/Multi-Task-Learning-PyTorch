@@ -1,0 +1,52 @@
+import os
+import numpy as np
+
+
+class ActivationSaver:
+
+    def __init__(self, params):
+        self.layer_name = params['layer_name']
+        self.save_subdir = params['save_subdir']
+        self.epoch = params['epoch']
+        self.handle = None
+        self.activations = []
+        self.batch_count = 0
+
+    def append(self, acts):
+        self.activations.append(acts)
+
+    def dump_batch_to_file(self, batch_itr):
+        fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d_batch-%03d.npz' % (self.epoch, batch_itr))
+        # print("Saving %d activations to %s." % (len(self.activations), fpath_act))
+        np.save(fpath_act, self.activations)
+
+    def dump_to_file(self):
+        fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d.npz' % (self.epoch,))
+        # print("Saving %d activations to %s." % (len(self.activations), fpath_act))
+        np.save(fpath_act, self.activations)
+
+    def to_file(self, acts):
+        print(self.layer_name, 'batch_count', self.batch_count)
+        fname_tmpl = 'activations_epoch-%06d_batch-%03d.npz'
+        fpath_act = os.path.join(self.save_subdir, fname_tmpl % (self.epoch, self.batch_count))
+        # print("Saving %s to %s." % (acts.shape, fpath_act))
+        np.save(fpath_act, acts)
+        self.batch_count += 1
+
+    def set_handle_to_file(self, m):
+        return lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
+
+    def set_handle_append(self, m):
+        return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
+
+    def set_hook(self, handle):
+        self.handle = handle
+
+    def cleanup(self):
+        if self.handle is not None:
+            del self.handle
+        del self.activations
+        self.activations = []
+
+    def __del__(self):
+        self.cleanup()

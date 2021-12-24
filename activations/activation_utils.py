@@ -3,64 +3,11 @@
 # Licensed under the CC BY-NC 4.0 license (https://creativecommons.org/licenses/by-nc/4.0/)
 
 import os
-import cv2
-import imageio
-import numpy as np
-import json
 import torch
-import scipy.io as sio
 from utils.utils import get_output, mkdir_if_missing
+from activations.activation_saver import ActivationSaver
 
-class ActivationSaver:
-    def __init__(self, params):
-        self.layer_name = params['layer_name']
-        self.save_subdir = params['save_subdir']
-        self.epoch = params['epoch']
-        self.handle = None
-        self.activations = []
-        self.batch_count = 0
 
-    def append(self, acts):
-        self.activations.append(acts)
-
-    def dump_batch_to_file(self, batch_itr):
-        fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d_batch-%03d.npz' % (self.epoch, batch_itr))
-        print("Saving %d activations to %s." % (len(self.activations), fpath_act))
-        np.save(fpath_act, self.activations)
-
-    def dump_to_file(self):
-        fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d.npz' % (self.epoch,))
-        print("Saving %d activations to %s." % (len(self.activations), fpath_act))
-        np.save(fpath_act, self.activations)
-        
-    def to_file(self, acts):
-        print(self.layer_name, 'batch_count', self.batch_count)
-        fname_tmpl = 'activations_epoch-%06d_batch-%03d.npz'
-        fpath_act = os.path.join(self.save_subdir, fname_tmpl % (self.epoch, self.batch_count))
-        # print(batch_itr)
-        # print("Saving to .", acts.shape, fpath_act)
-        print("Saving %s to %s." % (acts.shape, fpath_act))
-        np.save(fpath_act, acts)
-        self.batch_count += 1
-
-    def set_handle_to_file(self, m):
-        return lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
-
-    def set_handle_append(self, m):
-        return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
-
-    def set_hook(self, handle):
-        self.handle = handle
-
-    def cleanup(self):
-        if self.handle is not None:
-            del self.handle
-        del self.activations
-        self.activations = []
-
-    def __del__(self):
-        self.cleanup()
-                
 @torch.no_grad()
 def save_model_activations(p, dat_loader, model, module_names, epoch):
     """ Save model predictions for all tasks """
@@ -81,20 +28,23 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
     for layer_name, m in model.named_modules():
         layer_name = layer_name.lstrip('module.')
         if layer_name in act_savers_dict:
-            print('Getting activations for layer: %s' % layer_name)
+            # print('Getting activations for layer: %s' % layer_name)
             as_obj = act_savers_dict[layer_name]
             # arguments:
             # model, input, output.
             # every time that an output is computed, this hook is called and the lambda is executed
             as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_to_file(m)))
             # as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_append(m)))
-            
-    num_imgs = 0
+
+    num_batches = 0
+    for ii, sample in enumerate(dat_loader):
+        num_batches +=1
+    print('num_batches', num_batches)
+    num_batches = 0
     fn_all_batches = []
     for ii, sample in enumerate(dat_loader):
-        print('batch', ii)
-        if ii > 3:
-            break
+        # if ii > 3:
+        #     break
 
         # for layer_name, m in model.named_modules():
         #     layer_name = layer_name.lstrip('module.')
@@ -116,9 +66,7 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
             # value.cleanup()
             # value.itr += 1
 
-        print("Done saving activations for epoch=%d" % epoch, 'batch', ii)
-
-        num_imgs += 1
+        # print("Done saving activations for epoch=%d, batch=%d" % (epoch, ii))
 
         if epoch < 1:
             fn_batch = []
@@ -130,11 +78,11 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
                 for fn_el in fn_batch:
                     h_fn_batch.write(fn_el + "\n")
             fn_all_batches.append(fn_batch)
-    print('num_imgs', num_imgs)
+        num_batches += 1
 
     for key, value in act_savers_dict.items():
-        value.dump_to_file()
-        print("Cleaning up for %s at epoch=%d" % (key, value.epoch))
+        # value.dump_to_file()
+        # print("Cleaning up for %s at epoch=%d" % (key, value.epoch))
         del value
 
-    print("Done saving activations for epoch=%d" % epoch)
+    print("Done saving activations at epoch=%d" % (epoch,))
