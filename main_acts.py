@@ -12,6 +12,7 @@ import torch
 from utils.config import create_config
 from utils.common_config import get_train_dataset, get_transformations,\
                                 get_val_dataset, get_train_dataloader, get_val_dataloader,\
+                                get_analysis_dataset, get_analysis_dataloader,\
                                 get_optimizer, get_model, adjust_learning_rate,\
                                 get_criterion
 from utils.logger import Logger
@@ -31,6 +32,14 @@ parser.add_argument('--config_exp',
 parser.add_argument('--fpath_module_names',
                     dest='fpath_module_names',
                     help='File with module names')
+parser.add_argument('--save_activations_freq',
+                    dest='save_activations_freq',
+                    default=10,
+                    help='Freuency of saving analysis activations')
+parser.add_argument('--use_checkpoint_init',
+                    action='store_true',
+                    dest='use_checkpoint_init',
+                    help='Lopad from initial checkpoint')
 args = parser.parse_args()
 
 def main():
@@ -71,17 +80,27 @@ def main():
     train_transforms, val_transforms = get_transformations(p)
     train_dataset = get_train_dataset(p, train_transforms)
     val_dataset = get_val_dataset(p, val_transforms)
-    true_val_dataset = get_val_dataset(p, None) # True validation dataset without reshape 
+    true_val_dataset = get_val_dataset(p, None) # True validation dataset without reshape
+    analysis_dataset = get_analysis_dataset(p, val_transforms) # reuse val_transforms for analysis
     train_dataloader = get_train_dataloader(p, train_dataset)
     val_dataloader = get_val_dataloader(p, val_dataset)
+    analysis_dataloader = get_analysis_dataloader(p, analysis_dataset)
     print('Train samples %d - Val samples %d' %(len(train_dataset), len(val_dataset)))
     print('Train transformations:')
     print(train_transforms)
     print('Val transformations:')
     print(val_transforms)
+    print('Analysis samples %d' % (len(analysis_dataset)))
     
     # Resume from checkpoint
-    if os.path.exists(p['checkpoint']):
+    if args.use_checkpoint_init:
+        print(colored('Start from initial checkpoint {}'.format(p['checkpoint_init']), 'blue'))
+        checkpoint = torch.load(p['checkpoint_init'], map_location='cpu')
+        optimizer.load_state_dict(checkpoint['optimizer'])
+        model.load_state_dict(checkpoint['model'])
+        start_epoch = checkpoint['epoch']
+        best_result = checkpoint['best_result']
+    elif os.path.exists(p['checkpoint']):
         print(colored('Restart from checkpoint {}'.format(p['checkpoint']), 'blue'))
         checkpoint = torch.load(p['checkpoint'], map_location='cpu')
         optimizer.load_state_dict(checkpoint['optimizer'])
@@ -92,14 +111,22 @@ def main():
     else:
         print(colored('No checkpoint file at {}'.format(p['checkpoint']), 'blue'))
         start_epoch = 0
-        for mod_names in module_names:
-            save_model_activations(p, val_dataloader, model, [mod_names], -1)
+        # for mod_names in module_names:
+        #     save_model_activations(p, analysis_dataloader, model, [mod_names], -1)
+        save_model_activations(p, analysis_dataloader, model, module_names, -1)
         save_model_predictions(p, val_dataloader, model)
         best_result = eval_all_results(p)
-    
-    
+
     # Main loop
     print(colored('Starting main loop', 'blue'))
+
+    # Checkpoint
+    print('Initial Checkpoint ...')
+    if start_epoch == 0:
+        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
+                    'epoch': start_epoch, 'best_result': best_result}, p['checkpoint_init'])
+        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
+                    'epoch': start_epoch, 'best_result': best_result}, p['checkpoint'])
 
     for epoch in range(start_epoch, p['epochs']):
         print(colored('Epoch %d/%d' %(epoch+1, p['epochs']), 'yellow'))
@@ -127,12 +154,13 @@ def main():
         if eval_bool:
             print('Evaluate ...')
             save_model_predictions(p, val_dataloader, model)
-            save_model_activations(p, val_dataloader, model, module_names, epoch)
             curr_result = eval_all_results(p)
             improves, best_result = validate_results(p, curr_result, best_result)
             if improves:
                 print('Save new best model')
                 torch.save(model.state_dict(), p['best_model'])
+        if epoch % args.save_activations_freq == 0:
+            save_model_activations(p, analysis_dataloader, model, module_names, epoch)
 
         # Checkpoint
         print('Checkpoint ...')

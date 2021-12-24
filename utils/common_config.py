@@ -260,6 +260,34 @@ def get_val_dataset(p, transforms):
     return database
 
 
+def get_analysis_dataset(p, transforms):
+    """ Return the analysis dataset """
+
+    db_name = p['analysis_db_name']
+    print('Preparing analysis loader for db: {}'.format(db_name))
+
+    if db_name == 'PASCALContext':
+        from data.pascal_context import PASCALContext
+        database = PASCALContext(split=['analysis'], transform=transforms, retname=True,
+                                 do_semseg='semseg' in p.TASKS.NAMES,
+                                 do_edge='edge' in p.TASKS.NAMES,
+                                 do_normals='normals' in p.TASKS.NAMES,
+                                 do_sal='sal' in p.TASKS.NAMES,
+                                 do_human_parts='human_parts' in p.TASKS.NAMES,
+                                 overfit=p['overfit'])
+
+    elif db_name == 'NYUD':
+        from data.nyud import NYUD_MT
+        database = NYUD_MT(split='analysis', transform=transforms, do_edge='edge' in p.TASKS.NAMES,
+                           do_semseg='semseg' in p.TASKS.NAMES,
+                           do_normals='normals' in p.TASKS.NAMES,
+                           do_depth='depth' in p.TASKS.NAMES, overfit=p['overfit'])
+
+    else:
+        raise NotImplemented("analysis_db_name: Choose among PASCALContext and NYUD")
+
+    return database
+
 def get_val_dataloader(p, dataset):
     """ Return the validation dataloader """
 
@@ -267,6 +295,12 @@ def get_val_dataloader(p, dataset):
                             num_workers=p['nworkers'])
     return testloader
 
+def get_analysis_dataloader(p, dataset):
+    """ Return the validation dataloader """
+
+    analysisloader = DataLoader(dataset, batch_size=p['analysisBatch'], shuffle=False, drop_last=False,
+                            num_workers=p['analysis_nworkers'])
+    return analysisloader
 
 """ 
     Loss functions 
