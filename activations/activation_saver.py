@@ -33,19 +33,22 @@ class ActivationSaver:
         np.save(fpath_act, acts)
         self.batch_count += 1
 
-    def set_handle_to_file(self, m):
+    def get_lambda_to_file(self, m):
         return lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
 
-    def set_handle_append(self, m):
+    def get_lambda_append(self, m):
         return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
 
     def set_hook(self, handle):
         self.handle = handle
 
     def cleanup(self):
+        # print("cleanup", self.layer_name)
         if self.handle is not None:
-            print("cleanup hook after ", self.batch_count)
+            # print("cleanup hook after ", self.batch_count)
+            self.handle.remove()
             del self.handle
+            self.handle = None
         del self.activations
         self.activations = []
 
