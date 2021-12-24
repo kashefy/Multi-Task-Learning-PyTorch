@@ -93,7 +93,9 @@ def parse_task_dictionary(db_name, task_dictionary):
 
 def create_config(env_file, exp_file):
     
-    # Read the files 
+    # Read the files
+    cd = os.path.abspath(os.getcwd())
+    print(os.path.abspath(os.getcwd()))
     with open(env_file, 'r') as stream:
         root_dir = yaml.safe_load(stream)['root_dir']
    
@@ -191,6 +193,7 @@ def create_config(env_file, exp_file):
     cfg['output_dir'] = output_dir
     cfg['save_dir'] = os.path.join(output_dir, 'results')
     cfg['checkpoint'] = os.path.join(output_dir, 'checkpoint.pth.tar')
+    cfg['checkpoint_init'] = os.path.join(output_dir, 'checkpoint_init.pth.tar')
     cfg['best_model'] = os.path.join(output_dir, 'best_model.pth.tar')
     mkdir_if_missing(cfg['output_dir'])
     mkdir_if_missing(cfg['save_dir'])
