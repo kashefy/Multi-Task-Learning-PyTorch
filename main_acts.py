@@ -112,6 +112,7 @@ def main():
         start_epoch = 0
         # for mod_names in module_names:
         #     save_model_activations(p, analysis_dataloader, model, [mod_names], -1)
+        save_model_activations(p, analysis_dataloader, model, module_names, -2)
         save_model_activations(p, analysis_dataloader, model, module_names, -1)
         save_model_predictions(p, val_dataloader, model)
         best_result = eval_all_results(p)
