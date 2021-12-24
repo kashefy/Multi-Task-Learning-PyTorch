@@ -18,6 +18,7 @@ class ActivationSaver:
         self.epoch = params['epoch']
         self.handle = None
         self.activations = []
+        self.batch_count = 0
 
     def append(self, acts):
         self.activations.append(acts)
@@ -33,31 +34,27 @@ class ActivationSaver:
         np.save(fpath_act, self.activations)
         
     def to_file(self, acts):
-        batch_itr = 0
+        print(self.layer_name, 'batch_count', self.batch_count)
         fname_tmpl = 'activations_epoch-%06d_batch-%03d.npz'
-        fpath_act = os.path.join(self.save_subdir, fname_tmpl % (self.epoch, batch_itr))
-        print(batch_itr)
-        while os.path.isfile(fpath_act):
-            batch_itr += 1
-            fpath_act = os.path.join(self.save_subdir, fname_tmpl % (self.epoch, batch_itr))
+        fpath_act = os.path.join(self.save_subdir, fname_tmpl % (self.epoch, self.batch_count))
         # print(batch_itr)
         # print("Saving to .", acts.shape, fpath_act)
-        print("Saving to .", fpath_act)
+        print("Saving %s to %s." % (acts.shape, fpath_act))
         np.save(fpath_act, acts)
+        self.batch_count += 1
 
     def set_handle_to_file(self, m):
-        self.lamb = lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
-        return self.lamb
+        return lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
 
     def set_handle_append(self, m):
-        self.lamb = lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
-        return self.lamb
+        return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
 
-    def set_hook(self, hook):
-        self.hook = hook
+    def set_hook(self, handle):
+        self.handle = handle
 
     def cleanup(self):
-        del self.hook
+        if self.handle is not None:
+            del self.handle
         del self.activations
         self.activations = []
 
@@ -81,16 +78,16 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
         mkdir_if_missing(as_obj.save_subdir)
         act_savers_dict[mod_name] = as_obj
     
-    # for layer_name, m in model.named_modules():
-    #     layer_name = layer_name.lstrip('module.')
-    #     if layer_name in act_savers_dict:
-    #         print('Getting activations for layer: %s' % layer_name)
-    #         as_obj = act_savers_dict[layer_name]
-    #         # arguments:
-    #         # model, input, output.
-    #         # every time that an output is computed, this hook is called and the lambda is executed
-    #         # as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_to_file(m)))
-    #         as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_append(m)))
+    for layer_name, m in model.named_modules():
+        layer_name = layer_name.lstrip('module.')
+        if layer_name in act_savers_dict:
+            print('Getting activations for layer: %s' % layer_name)
+            as_obj = act_savers_dict[layer_name]
+            # arguments:
+            # model, input, output.
+            # every time that an output is computed, this hook is called and the lambda is executed
+            as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_to_file(m)))
+            # as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_append(m)))
             
     num_imgs = 0
     fn_all_batches = []
@@ -98,26 +95,28 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
         print('batch', ii)
         if ii > 3:
             break
-        for layer_name, m in model.named_modules():
-            layer_name = layer_name.lstrip('module.')
-            if layer_name in act_savers_dict:
-                print('Getting activations for layer: %s' % layer_name)
-                as_obj = act_savers_dict[layer_name]
+
+        # for layer_name, m in model.named_modules():
+        #     layer_name = layer_name.lstrip('module.')
+        #     if layer_name in act_savers_dict:
+        #         print('Getting activations for layer: %s' % layer_name)
+        #         as_obj = act_savers_dict[layer_name]
                 # arguments: model, input, output.
                 # every time that an output is computed, this hook is called and the lambda is executed
                 # as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_to_file(m)))
-                as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_append(m)))
+                # as_obj.set_hook(m.register_forward_hook(as_obj.set_handle_append(m)))
 
         inputs, meta = sample['image'].cuda(non_blocking=True), sample['meta']
         img_size = (inputs.size(2), inputs.size(3))
         output = model(inputs)
 
-        for key, value in act_savers_dict.items():
-            value.dump_batch_to_file(ii)
-            print("Cleaning up for %s at epoch=%d, batch=%d" % (key, value.epoch, ii))
-            value.cleanup()
+        # for key, value in act_savers_dict.items():
+            # value.dump_batch_to_file(ii)
+            # print("Cleaning up for %s at epoch=%d, batch=%d" % (key, value.epoch, ii))
+            # value.cleanup()
+            # value.itr += 1
 
-        print("Done saving activations for epoch=%d" % epoch)
+        print("Done saving activations for epoch=%d" % epoch, 'batch', ii)
 
         num_imgs += 1
 
@@ -133,9 +132,9 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
             fn_all_batches.append(fn_batch)
     print('num_imgs', num_imgs)
 
-    # for key, value in act_savers_dict.items():
-    #     value.dump_to_file()
-    #     print("Cleaning up for %s at epoch=%d" % (key, value.epoch))
-    #     del value
+    for key, value in act_savers_dict.items():
+        value.dump_to_file()
+        print("Cleaning up for %s at epoch=%d" % (key, value.epoch))
+        del value
 
     print("Done saving activations for epoch=%d" % epoch)
