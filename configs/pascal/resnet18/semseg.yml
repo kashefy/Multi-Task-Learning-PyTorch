@@ -8,7 +8,7 @@ trBatch: 12
 valBatch: 12
 nworkers: 4
 analysis_db_name: PASCALContext
-analysisBatch: 12
+analysisBatch: 24
 analysis_nworkers: 1
 
 # Optimizer and scheduler
