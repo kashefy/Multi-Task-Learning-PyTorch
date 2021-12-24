@@ -5,7 +5,6 @@
 import argparse
 import cv2
 import os
-import numpy as np
 import sys
 import torch
 
@@ -17,9 +16,9 @@ from utils.common_config import get_train_dataset, get_transformations,\
                                 get_criterion
 from utils.logger import Logger
 from train.train_utils import train_vanilla
-from evaluation.evaluate_utils import eval_model, validate_results, save_model_predictions,\
+from evaluation.evaluate_utils import validate_results, save_model_predictions,\
                                     eval_all_results
-from evaluation.activation_utils import save_model_activations
+from activations.activation_utils import save_model_activations
 
 from termcolor import colored
 
