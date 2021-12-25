@@ -1,5 +1,6 @@
 # Setup
-setup: single_task_21-12-25
+setup: single_task
+suffix: 21-12-25
 
 # Database
 train_db_name: PASCALContext

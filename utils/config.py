@@ -91,6 +91,14 @@ def parse_task_dictionary(db_name, task_dictionary):
     return task_cfg, other_args
 
 
+def append_suffix_to_subdirname(subdirname, suffix):
+    if len(suffix) > 0:
+        subdirname_new = '_'.join([subdirname, suffix])
+    else:
+        subdirname_new = subdirname
+    return subdirname_new
+
+
 def create_config(env_file, exp_file):
     
     # Read the files
@@ -177,14 +185,17 @@ def create_config(env_file, exp_file):
 
     # Determine output directory
     if cfg['setup'] == 'single_task':
-        output_dir = os.path.join(root_dir, cfg['train_db_name'], cfg['backbone'], cfg['setup'])
+        output_subdirname = append_suffix_to_subdirname(cfg['setup'], cfg.get('suffix', ""))
+        output_dir = os.path.join(root_dir, cfg['train_db_name'], cfg['backbone'], output_subdirname)
         output_dir = os.path.join(output_dir, cfg.TASKS.NAMES[0])
 
     elif cfg['setup'] == 'multi_task':
         if cfg['model'] == 'baseline':
-            output_dir = os.path.join(root_dir, cfg['train_db_name'], cfg['backbone'], 'multi_task_baseline')
+            output_subdirname = append_suffix_to_subdirname('multi_task_baseline', cfg.get('suffix', ""))
+            output_dir = os.path.join(root_dir, cfg['train_db_name'], cfg['backbone'], output_subdirname)
         else:
-            output_dir = os.path.join(root_dir, cfg['train_db_name'], cfg['backbone'], cfg['model'])
+            output_subdirname = append_suffix_to_subdirname(cfg['setup'], cfg.get('suffix', ""))
+            output_dir = os.path.join(root_dir, cfg['train_db_name'], cfg['backbone'], output_subdirname)
     else:
         raise NotImplementedError
         
