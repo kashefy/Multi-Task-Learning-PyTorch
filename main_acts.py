@@ -33,6 +33,7 @@ parser.add_argument('--fpath_module_names',
                     help='File with module names')
 parser.add_argument('--save_activations_freq',
                     dest='save_activations_freq',
+                    type=int,
                     default=10,
                     help='Freuency of saving analysis activations')
 parser.add_argument('--use_checkpoint_init',
