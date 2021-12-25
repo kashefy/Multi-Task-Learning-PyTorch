@@ -118,16 +118,14 @@ def main():
         save_model_predictions(p, val_dataloader, model)
         best_result = eval_all_results(p)
 
-    # Main loop
-    print(colored('Starting main loop', 'blue'))
-
     # Checkpoint
     print('Initial Checkpoint ...')
     if start_epoch == 0:
         torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
                     'epoch': start_epoch, 'best_result': best_result}, p['checkpoint_init'])
-        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
-                    'epoch': start_epoch, 'best_result': best_result}, p['checkpoint'])
+        
+    # Main loop
+    print(colored('Starting main loop', 'blue'))
 
     for epoch in range(start_epoch, p['epochs']):
         print(colored('Epoch %d/%d' %(epoch+1, p['epochs']), 'yellow'))
