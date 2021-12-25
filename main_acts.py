@@ -39,7 +39,7 @@ parser.add_argument('--save_activations_freq',
 parser.add_argument('--use_checkpoint_init',
                     action='store_true',
                     dest='use_checkpoint_init',
-                    help='Lopad from initial checkpoint')
+                    help='Load from initial checkpoint')
 args = parser.parse_args()
 
 def main():
@@ -123,7 +123,12 @@ def main():
     if start_epoch == 0:
         torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
                     'epoch': start_epoch, 'best_result': best_result}, p['checkpoint_init'])
-        
+
+    # Save current module names
+    with open(os.path.join(p['output_dir'], 'module_names.txt'), 'w') as fmod:
+        for layer, _ in model.named_modules():
+            fmod.write(layer + '\n')
+            
     # Main loop
     print(colored('Starting main loop', 'blue'))
 
