@@ -7,6 +7,10 @@ import torch
 from utils.utils import get_output, mkdir_if_missing
 from activations.activation_saver import ActivationSaver
 
+def save_filenames(fnames, fpath_dst):
+    with open(fpath_dst, 'w') as h:
+        for el in fnames:
+            h.write(el + "\n")
 
 @torch.no_grad()
 def save_model_activations(p, dat_loader, model, module_names, epoch):
@@ -51,17 +55,13 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
             # for jj in range(int(inputs.size()[0])):
                 # fn_batch.append(meta['image'][jj])
             # fpath_fn_batch = os.path.join(save_activations_dir, 'fnames_epoch-%06d_batch-%04d.txt' % (epoch, ii))
-            # with open(fpath_fn_batch, 'w') as h_fn:
-            #     for fn_el in fn_batch:
-            #         h_fn.write(fn_el + "\n")
+            # save_filenames(fn_batch, fpath_fn_batch)
             fn_samples.extend([meta['image'][jj] for jj in range(int(inputs.size()[0]))])
         num_batches += 1
 
     if epoch < 1:
         fpath_fn_samples = os.path.join(save_activations_dir, 'fnames_epoch-%06d.txt' % epoch)
-        with open(fpath_fn_samples, 'w') as h_fn:
-            for fn_el in fn_samples:
-                h_fn.write(fn_el + "\n")
+        save_filenames(fn_samples, fpath_fn_samples)
     # print('num_batches', num_batches)
 
     for key, value in act_savers_dict.items():
