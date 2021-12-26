@@ -33,8 +33,9 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
             # arguments:
             # model, input, output.
             # every time that an output is computed, this hook is called and the lambda is executed
-            as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_file(m)))
+            # as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_file(m)))
             # as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_append(m)))
+            as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_h5(m)))
     num_batches = 0
     fn_all_batches = []
     for ii, sample in enumerate(dat_loader):

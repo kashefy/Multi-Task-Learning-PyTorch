@@ -1,6 +1,6 @@
 import os
 import numpy as np
-
+import tables as tb
 
 class ActivationSaver:
 
@@ -38,6 +38,25 @@ class ActivationSaver:
 
     def get_lambda_append(self, m):
         return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
+
+    def to_h5(self, values):
+        # print(self.layer_name, 'batch_count', self.batch_count)
+        group_name, array_name = 'activations', 'values'
+        fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d.h5' % self.epoch)
+        # print("Saving %s to %s." % (acts.shape, fpath_act))
+        if self.batch_count == 0:
+            with tb.File(fpath_act, "w") as f:
+                group = f.create_group(f.root, group_name)
+                f.create_earray(group, array_name,
+                                atom=tb.Atom.from_dtype(values.dtype),
+                                obj=values,
+                                title="layer activation values")
+        else:
+            with tb.File(fpath_dst, "a") as f:
+                group = f.root.activations
+                arr = getattr(group, array_name)
+                arr.append(values)
+        self.batch_count += 1
 
     def set_hook(self, handle):
         self.handle = handle
