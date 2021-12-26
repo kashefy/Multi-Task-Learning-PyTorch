@@ -33,12 +33,6 @@ class ActivationSaver:
         np.save(fpath_act, acts)
         self.batch_count += 1
 
-    def get_lambda_to_file(self, m):
-        return lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
-
-    def get_lambda_append(self, m):
-        return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
-
     def to_h5(self, values):
         # print(self.layer_name, 'batch_count', self.batch_count)
         group_name, array_name = 'activations', 'values'
@@ -57,6 +51,15 @@ class ActivationSaver:
                 arr = getattr(group, array_name)
                 arr.append(values)
         self.batch_count += 1
+
+    def get_lambda_to_file(self, m):
+        return lambda m, in_, out_: self.to_file(out_.cpu().data.numpy().squeeze())
+
+    def get_lambda_append(self, m):
+        return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
+
+    def get_lambda_to_h5(self, m):
+        return lambda m, in_, out_: self.to_h5(out_.cpu().data.numpy().squeeze())
 
     def set_hook(self, handle):
         self.handle = handle
