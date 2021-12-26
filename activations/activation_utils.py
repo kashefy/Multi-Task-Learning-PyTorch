@@ -37,7 +37,7 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
             # as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_append(m)))
             as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_h5(m)))
     num_batches = 0
-    fn_all_batches = []
+    fn_samples = []
     for ii, sample in enumerate(dat_loader):
         # if ii > 3:
         #     break
@@ -47,15 +47,21 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
         # print("Done saving activations for epoch=%d, batch=%d" % (epoch, ii))
 
         if epoch < 1:
-            fn_batch = []
-            for jj in range(int(inputs.size()[0])):
-                fn_batch.append(meta['image'][jj])
-            fpath_fn_batch = os.path.join(save_activations_dir, 'fnames_epoch-%06d_batch-%04d.txt' % (epoch, ii))
-            with open(fpath_fn_batch, 'w') as h_fn:
-                for fn_el in fn_batch:
-                    h_fn.write(fn_el + "\n")
-            fn_all_batches.append(fn_batch)
+            # fn_batch = []
+            # for jj in range(int(inputs.size()[0])):
+                # fn_batch.append(meta['image'][jj])
+            # fpath_fn_batch = os.path.join(save_activations_dir, 'fnames_epoch-%06d_batch-%04d.txt' % (epoch, ii))
+            # with open(fpath_fn_batch, 'w') as h_fn:
+            #     for fn_el in fn_batch:
+            #         h_fn.write(fn_el + "\n")
+            fn_samples.extend([meta['image'][jj] for jj in range(int(inputs.size()[0]))])
         num_batches += 1
+
+    if epoch < 1:
+        fpath_fn_samples = os.path.join(save_activations_dir, 'fnames_epoch-%06d.txt' % epoch)
+        with open(fpath_fn_samples, 'w') as h_fn:
+            for fn_el in fn_samples:
+                h_fn.write(fn_el + "\n")
     # print('num_batches', num_batches)
 
     for key, value in act_savers_dict.items():
