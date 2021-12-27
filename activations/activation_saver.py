@@ -1,6 +1,8 @@
 import os
 import numpy as np
 import tables as tb
+# import h5py
+
 
 class ActivationSaver:
 
@@ -35,21 +37,34 @@ class ActivationSaver:
 
     def to_h5(self, values):
         # print(self.layer_name, 'batch_count', self.batch_count)
-        group_name, array_name = 'activations', 'values'
+        array_name = 'values'
         fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d.h5' % self.epoch)
         # print("Saving %s to %s." % (acts.shape, fpath_act))
         if self.batch_count == 0:
+            # using pytables
             with tb.File(fpath_act, "w") as f:
-                group = f.create_group(f.root, group_name)
-                f.create_earray(group, array_name,
+                f.create_earray(f.root, array_name,
                                 atom=tb.Atom.from_dtype(values.dtype),
                                 obj=values,
                                 title="layer activation values")
+            # using h5py
+            # with h5py.File(fpath_act, 'w') as hf:
+            #     max_shape = list(values.shape)
+            #     max_shape[0] = None
+            #     hf.create_dataset(array_name,
+            #                       data=values,
+            #                       compression="gzip",
+            #                       chunks=True,
+            #                       maxshape=max_shape)
         else:
-            with tb.File(fpath_dst, "a") as f:
-                group = f.root.activations
-                arr = getattr(group, array_name)
+            # using pytables
+            with tb.File(fpath_act, "a") as f:
+                arr = getattr(f.root, array_name)
                 arr.append(values)
+            # using h5py
+            # with h5py.File(fpath_act, 'a') as hf:
+            #     hf[array_name].resize((hf[array_name].shape[0] + values.shape[0]), axis=0)
+            #     hf[array_name][-values.shape[0]:] = values
         self.batch_count += 1
 
     def get_lambda_to_file(self, m):
