@@ -40,7 +40,12 @@ class MyPath(object):
 
     @staticmethod
     def seism_root():
-        hostname = gethostname()
+        seism_root_dir = '/path/to/seism/'
+        hostname = getfqdn()
         if hostname.startswith('adhara'):
-            return '/mnt/raid/ni/kashefy/models/mtlpytorich/seism/'
-        return '/path/to/seism/'
+            seism_root_dir = '/mnt/raid/ni/kashefy/models/mtlpytorich/seism/'
+        elif 'hpc' in hostname:
+            seism_root_dir = '/beegfs/scratch/kashefy/models/mtlpytorich/seism/'
+        elif hostname.startswith('node'):
+            seism_root_dir = '/work/kashef/models/mtlpytorich/seism/'
+        return seism_root_dir
