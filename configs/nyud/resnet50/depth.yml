@@ -4,7 +4,7 @@ setup: single_task
 # Database
 train_db_name: NYUD
 val_db_name: NYUD 
-trBatch: 8
+trBatch: 4
 valBatch: 8
 nworkers: 4
 
