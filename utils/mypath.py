@@ -1,3 +1,4 @@
+
 # This code is referenced from 
 # https://github.com/facebookresearch/astmt/
 # 
@@ -43,9 +44,9 @@ class MyPath(object):
         seism_root_dir = '/path/to/seism/'
         hostname = getfqdn()
         if hostname.startswith('adhara'):
-            seism_root_dir = '/mnt/raid/ni/kashefy/models/mtlpytorich/seism/'
+            seism_root_dir = '/mnt/raid/ni/kashefy/models/mtlpytorch/seism/'
         elif 'hpc' in hostname:
-            seism_root_dir = '/beegfs/scratch/kashefy/models/mtlpytorich/seism/'
+            seism_root_dir = '/beegfs/scratch/kashefy/models/mtlpytorch/seism/'
         elif hostname.startswith('node'):
-            seism_root_dir = '/work/kashef/models/mtlpytorich/seism/'
+            seism_root_dir = '/work/kashef/models/mtlpytorch/seism/'
         return seism_root_dir
