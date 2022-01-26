@@ -3,6 +3,7 @@
 # Licensed under the CC BY-NC 4.0 license (https://creativecommons.org/licenses/by-nc/4.0/)
 
 import argparse
+import json
 import cv2
 import os
 import sys
@@ -156,6 +157,11 @@ def main():
             print('Evaluate ...')
             save_model_predictions(p, val_dataloader, model)
             curr_result = eval_all_results(p)
+
+            base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
+            with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f:
+                json.dump(curr_result, f)
+
             improves, best_result = validate_results(p, curr_result, best_result)
             if improves:
                 print('Save new best model')
