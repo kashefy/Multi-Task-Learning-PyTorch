@@ -164,7 +164,7 @@ def main():
             print('curr_result.keys()', curr_result.keys())
             curr_result_subset = {}
             for task_key in curr_result.keys():
-                curr_result_subset[tsk_key] = {k: curr_result[k] for k in curr_result[task_key].keys() if not (args.do_skip_jaccards and 'jaccard' not in k)}
+                curr_result_subset[tsk_key] = {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if not (args.do_skip_jaccards and 'jaccard' not in k)}
             base_name = p['val_db_name'] + '_' + 'test' + '_per-epoch'
             # base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
             if os.path.isfile(os.path.join(p['save_dir'], base_name + '.json')):
