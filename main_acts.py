@@ -41,6 +41,10 @@ parser.add_argument('--use_checkpoint_init',
                     action='store_true',
                     dest='use_checkpoint_init',
                     help='Load from initial checkpoint')
+parser.add_argument('--do_skip_jaccards',
+                    action='store_true',
+                    dest='do_skip_jaccards',
+                    help='Skip saving jaccard keys')
 args = parser.parse_args()
 
 def main():
@@ -157,15 +161,28 @@ def main():
             print('Evaluate ...')
             save_model_predictions(p, val_dataloader, model)
             curr_result = eval_all_results(p)
-
-            base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
-            with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f:
-                json.dump(curr_result, f)
+            print('curr_result.keys()', curr_result.keys())
+            curr_result_subset = {}
+            for task_key in curr_result.keys():
+                curr_result_subset[tsk_key] = {k: curr_result[k] for k in curr_result[task_key].keys() if not (args.do_skip_jaccards and 'jaccard' not in k)}
+            base_name = p['val_db_name'] + '_' + 'test' + '_per-epoch'
+            # base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
+            if os.path.isfile(os.path.join(p['save_dir'], base_name + '.json')):
+                with open(os.path.join(p['save_dir'], base_name + '.json'), 'r') as f
+                    curr_result_subset_hist = json.laod(f)
+            else:
+                curr_result_subset_hist = {}
+            curr_result_subset_hist[epoch] = curr_result_subset
+            with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f
+                json.dump(curr_result_subset_hist, f)
 
             improves, best_result = validate_results(p, curr_result, best_result)
             if improves:
                 print('Save new best model')
                 torch.save(model.state_dict(), p['best_model'])
+                print('Save activations for best model')
+                save_model_activations(p, analysis_dataloader, model, module_names, -8351)
+                
         if epoch % args.save_activations_freq == 0:
             save_model_activations(p, analysis_dataloader, model, module_names, epoch)
 
