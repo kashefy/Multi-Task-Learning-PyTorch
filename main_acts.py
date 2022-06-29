@@ -169,7 +169,7 @@ def main():
             # base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
             if os.path.isfile(os.path.join(p['save_dir'], base_name + '.json')):
                 with open(os.path.join(p['save_dir'], base_name + '.json'), 'r') as f:
-                    curr_result_subset_hist = json.laod(f)
+                    curr_result_subset_hist = json.load(f)
             else:
                 curr_result_subset_hist = {}
             curr_result_subset_hist[epoch] = curr_result_subset
