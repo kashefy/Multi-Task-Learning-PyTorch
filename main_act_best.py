@@ -128,7 +128,7 @@ def main():
         json.dump({best_epoch: curr_result_subset}, f)
 
     print('Save activations from checkpoint')
-    save_model_activations(cfg_tmp, analysis_dataloader, model, module_names, -8351)
+    save_model_activations(p, analysis_dataloader, model, module_names, -8351)
 
 
 if __name__ == "__main__":
