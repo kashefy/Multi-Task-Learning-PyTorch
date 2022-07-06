@@ -46,6 +46,9 @@ def main():
     # Retrieve config file
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
+    # Amend savedir
+    if args.subdir_out is not None:
+        p['save_dir'] = os.path.join(p['save_dir'], args.subdir_out)
 
     with open(args.fpath_module_names, 'r') as f:
         module_names = [mn.rstrip('\n') for mn in f.readlines()]
@@ -125,10 +128,6 @@ def main():
         json.dump({best_epoch: curr_result_subset}, f)
 
     print('Save activations from checkpoint')
-    if args.subdir_out is None:
-        cfg_tmp = {'save_dir': p['save_dir']}
-    else:
-        cfg_tmp = {'save_dir': os.path.join(p['save_dir'], args.subdir_out)}
     save_model_activations(cfg_tmp, analysis_dataloader, model, module_names, -8351)
 
 
