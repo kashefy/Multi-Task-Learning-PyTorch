@@ -39,10 +39,6 @@ parser.add_argument('--do_skip_jaccards',
                     action='store_true',
                     dest='do_skip_jaccards',
                     help='Skip saving jaccard keys')
-parser.add_argument('--do_save_model_predictions',
-                    action='store_true',
-                    dest='do_save_model_predictions',
-                    help='Set to save model predictions')
 args = parser.parse_args()
 
 
@@ -98,7 +94,7 @@ def main():
     print('Analysis samples %d' % (len(analysis_dataset)))
 
     # Resume from checkpoint
-    print(colored('Restart from checkpoint {}'.format(p['checkpoint']), 'blue'))
+    print(colored('Load from checkpoint {}'.format(p['checkpoint']), 'blue'))
     checkpoint = torch.load(p['checkpoint'], map_location='cpu')
     optimizer.load_state_dict(checkpoint['optimizer'])
     model.load_state_dict(checkpoint['model'])
@@ -114,9 +110,8 @@ def main():
             fmod.write(layer + '\n')
 
     # Perform evaluation
-    print('Evaluate ...')
-    if args.do_save_model_predictions:
-        save_model_predictions(p, val_dataloader, model)
+    print('Evaluate model from checkpoint')
+    save_model_predictions(p, val_dataloader, model)
     curr_result = eval_all_results(p)
     print('curr_result.keys()', curr_result.keys())
     curr_result_subset = {}
@@ -125,11 +120,11 @@ def main():
             {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
              not (args.do_skip_jaccards and 'jaccard' in k)}
 
-    base_name = p['val_db_name'] + '_' + 'val' + '_best'
+    base_name = p['val_db_name'] + '_' + 'val' + '_check'
     with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f:
         json.dump({best_epoch: curr_result_subset}, f)
 
-    print('Save activations for best model')
+    print('Save activations from checkpoint')
     if args.subdir_out is None:
         cfg_tmp = {'save_dir': p['save_dir']}
     else:
