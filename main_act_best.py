@@ -24,7 +24,7 @@ from activations.activation_utils import save_model_activations
 from termcolor import colored
 
 # Parser
-parser = argparse.ArgumentParser(description='Vanilla Training')
+parser = argparse.ArgumentParser(description='Save activation files from checkpoint')
 parser.add_argument('--config_env',
                     help='Config file for the environment')
 parser.add_argument('--config_exp',
@@ -35,6 +35,10 @@ parser.add_argument('--fpath_module_names',
 parser.add_argument('--subdir_out',
                     dest='subdir_out',
                     help='Set name of subdirectory')
+parser.add_argument('--checkpoint_key',
+                    dest='checkpoint_key',
+                    default='checkpoint',
+                    help='Set key of checkpoint')
 parser.add_argument('--do_skip_jaccards',
                     action='store_true',
                     dest='do_skip_jaccards',
@@ -97,15 +101,15 @@ def main():
     print('Analysis samples %d' % (len(analysis_dataset)))
 
     # Resume from checkpoint
-    print(colored('Load from checkpoint {}'.format(p['checkpoint']), 'blue'))
-    checkpoint = torch.load(p['checkpoint'], map_location='cpu')
-    optimizer.load_state_dict(checkpoint['optimizer'])
+    print("checkpoint_key", args.checkpoint_key)
+    print(colored('Load from checkpoint {}'.format(p[args.checkpoint_key]), 'blue'))
+    checkpoint = torch.load(p[args.checkpoint_key], map_location='cpu')
+    # optimizer.load_state_dict(checkpoint['optimizer'])
     model.load_state_dict(checkpoint['model'])
     best_epoch = checkpoint['epoch']
-    print('Checkpoint is from epoch %d', best_epoch)
+    print('Checkpoint is from epoch', best_epoch)
     best_result = checkpoint['best_result']
-    print('best_result:')
-    print(best_result)
+    print('best_result:', best_result)
 
     # Save current module names
     with open(os.path.join(p['output_dir'], 'module_names.txt'), 'w') as fmod:
@@ -128,7 +132,7 @@ def main():
         json.dump({best_epoch: curr_result_subset}, f)
 
     print('Save activations from checkpoint')
-    save_model_activations(p, analysis_dataloader, model, module_names, -8351)
+    save_model_activations(p, analysis_dataloader, model, module_names, best_epoch)
 
 
 if __name__ == "__main__":
