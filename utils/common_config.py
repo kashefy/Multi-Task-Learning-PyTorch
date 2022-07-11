@@ -296,7 +296,7 @@ def get_val_dataloader(p, dataset):
     return testloader
 
 def get_analysis_dataloader(p, dataset):
-    """ Return the validation dataloader """
+    """ Return the analysis dataloader """
 
     analysisloader = DataLoader(dataset, batch_size=p['analysisBatch'], shuffle=False, drop_last=False,
                             num_workers=p['analysis_nworkers'])

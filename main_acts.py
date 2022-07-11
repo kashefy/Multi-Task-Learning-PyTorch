@@ -170,7 +170,7 @@ def main():
             print(curr_result_subset.keys())
             print(curr_result_subset)
             
-            base_name = p['val_db_name'] + '_' + 'test' + '_per-epoch'
+            base_name = p['val_db_name'] + '_' + 'val' + '_per-epoch'
             # base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
             if os.path.isfile(os.path.join(p['save_dir'], base_name + '.json')):
                 with open(os.path.join(p['save_dir'], base_name + '.json'), 'r') as f:
