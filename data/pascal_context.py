@@ -206,7 +206,13 @@ class PASCALContext(data.Dataset):
                     self.has_human_parts.append(0)
 
             # If the other tasks are disabled, select only the images that contain human parts, to allow batching
-            if not self.do_edge and not self.do_semseg and not self.do_sal and not self.do_normals:
+            if (
+                    not self.do_edge and
+                    not self.do_semseg and
+                    not self.do_sal and
+                    not self.do_normals
+                    and 'analysis' not in split
+            ):
                 print('Ignoring images that do not contain human parts')
                 for i in range(len(self.parts) - 1, -1, -1):
                     if self.has_human_parts[i] == 0:
