@@ -13,7 +13,7 @@ def save_filenames(fnames, fpath_dst):
             h.write(el + "\n")
 
 @torch.no_grad()
-def save_model_activations(p, dat_loader, model, module_names, epoch):
+def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fnames=True):
     """ Save model predictions for all tasks """
 
     save_activations_dir = os.path.join(p['save_dir'], 'activations')
@@ -59,7 +59,7 @@ def save_model_activations(p, dat_loader, model, module_names, epoch):
             fn_samples.extend([meta['image'][jj] for jj in range(int(inputs.size()[0]))])
         num_batches += 1
 
-    if epoch < 1:
+    if epoch < 1 or do_save_fnames:
         fpath_fn_samples = os.path.join(save_activations_dir, 'fnames_epoch-%06d.txt' % epoch)
         save_filenames(fn_samples, fpath_fn_samples)
     # print('num_batches', num_batches)
