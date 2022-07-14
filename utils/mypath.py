@@ -23,6 +23,8 @@ class MyPath(object):
         hostname = getfqdn()
         if hostname.startswith('adhara'):
             db_root = '/mnt/raid/ni/kashefy/data/'
+        if hostname.startswith('homam'):
+            db_root = '/mnt/raid/ni/kashefy/data/'
         elif 'hpc' in hostname:
             db_root = '/beegfs/scratch/kashefy/data/'
         elif hostname.startswith('node'):
