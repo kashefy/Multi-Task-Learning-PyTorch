@@ -55,7 +55,8 @@ def main():
         p['save_dir'] = os.path.join(p['save_dir'], args.subdir_out)
 
     with open(args.fpath_module_names, 'r') as f:
-        module_names = [mn.rstrip('\n') for mn in f.readlines()]
+        module_names = [mn.rstrip('\n').strip() for mn in f.readlines()]
+        module_names = [mn for mn in module_names if len(mn) > 0]
     sys.stdout = Logger(os.path.join(p['output_dir'], 'log_file.txt'))
     print(colored(p, 'red'))
 
@@ -132,7 +133,12 @@ def main():
         json.dump({best_epoch: curr_result_subset}, f)
 
     print('Save activations from checkpoint')
-    save_model_activations(p, analysis_dataloader, model, module_names, best_epoch)
+    save_model_activations(p,
+                           analysis_dataloader,
+                           model,
+                           module_names,
+                           best_epoch,
+                           do_save_fnames=True)
 
 
 if __name__ == "__main__":
