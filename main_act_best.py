@@ -128,7 +128,7 @@ def main():
             {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
              not (args.do_skip_jaccards and 'jaccard' in k)}
 
-    base_name = p['val_db_name'] + '_' + 'val' + '_check'
+    base_name = p['val_db_name'] + '_' + 'test' + '_check'
     with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f:
         json.dump({best_epoch: curr_result_subset}, f)
 
