@@ -50,7 +50,7 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
         output = model(inputs)
         # print("Done saving activations for epoch=%d, batch=%d" % (epoch, ii))
 
-        if epoch < 1:
+        if epoch < 1 or do_save_fnames:
             # fn_batch = []
             # for jj in range(int(inputs.size()[0])):
                 # fn_batch.append(meta['image'][jj])
