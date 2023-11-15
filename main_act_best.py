@@ -124,9 +124,12 @@ def main():
     print('curr_result.keys()', curr_result.keys())
     curr_result_subset = {}
     for task_key in curr_result.keys():
-        curr_result_subset[task_key] = \
-            {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
-             not (args.do_skip_jaccards and 'jaccard' in k)}
+        if 'multi' in task_key:
+            curr_result_subset[task_key] = {task_key: curr_result[task_key]}
+        else:
+            curr_result_subset[task_key] = \
+                {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
+                 not (args.do_skip_jaccards and 'jaccard' in k)}
 
     base_name = p['val_db_name'] + '_' + 'test' + '_check'
     with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f:
