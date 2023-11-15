@@ -110,7 +110,7 @@ def main():
     best_epoch = checkpoint['epoch']
     print('Checkpoint is from epoch', best_epoch)
     best_result = checkpoint['best_result']
-    print('best_result:', best_result)
+    # print('best_result:', best_result)
 
     # Save current module names
     with open(os.path.join(p['output_dir'], 'module_names.txt'), 'w') as fmod:
