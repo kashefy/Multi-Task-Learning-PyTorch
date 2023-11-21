@@ -23,7 +23,9 @@ class MyPath(object):
         hostname = getfqdn()
         if hostname.startswith('adhara'):
             db_root = '/mnt/raid/ni/kashefy/data/'
-        if hostname.startswith('homam'):
+        elif hostname.startswith('eltanin'):
+            db_root = '/mnt/raid/ni/kashefy/data/'
+        elif hostname.startswith('homam'):
             db_root = '/mnt/raid/ni/kashefy/data/'
         elif 'hpc' in hostname:
             db_root = '/beegfs/scratch/kashefy/data/'
@@ -46,6 +48,10 @@ class MyPath(object):
         seism_root_dir = '/path/to/seism/'
         hostname = getfqdn()
         if hostname.startswith('adhara'):
+            seism_root_dir = '/mnt/raid/ni/kashefy/models/mtlpytorch/seism/'
+        elif hostname.startswith('eltanin'):
+            seism_root_dir = '/mnt/raid/ni/kashefy/models/mtlpytorch/seism/'
+        elif hostname.startswith('homam'):
             seism_root_dir = '/mnt/raid/ni/kashefy/models/mtlpytorch/seism/'
         elif 'hpc' in hostname:
             seism_root_dir = '/beegfs/scratch/kashefy/models/mtlpytorch/seism/'
