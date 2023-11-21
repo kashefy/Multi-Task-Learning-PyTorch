@@ -163,9 +163,15 @@ def main():
             curr_result = eval_all_results(p)
             print('curr_result.keys()', curr_result.keys())
             curr_result_subset = {}
+
             for task_key in curr_result.keys():
-                curr_result_subset[task_key] = \
-                {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if not (args.do_skip_jaccards and 'jaccard' in k)}
+                if 'multi' in task_key:
+                    curr_result_subset[task_key] = {task_key: curr_result[task_key]}
+                else:
+                    curr_result_subset[task_key] = \
+                        {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
+                         not (args.do_skip_jaccards and 'jaccard' in k)}
+                
             print('args.do_skip_jaccards', args.do_skip_jaccards)
             print(curr_result_subset.keys())
             print(curr_result_subset)
