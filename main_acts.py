@@ -31,6 +31,7 @@ parser.add_argument('--config_exp',
                     help='Config file for the experiment')
 parser.add_argument('--fpath_module_names',
                     dest='fpath_module_names',
+                    default=None,
                     help='File with module names')
 parser.add_argument('--save_activations_freq',
                     dest='save_activations_freq',
@@ -51,9 +52,14 @@ def main():
     # Retrieve config file
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
-    
-    with open(args.fpath_module_names, 'r') as f:
-        module_names = [mn.rstrip('\n') for mn in f.readlines()]
+
+    if fpath_module_names is None:
+        with open(args.fpath_module_names, 'r') as f:
+            module_names = [mn.rstrip('\n') for mn in f.readlines()]
+    else:
+        print('No module names provided. No saving of activations.')
+        module_names = []
+
     sys.stdout = Logger(os.path.join(p['output_dir'], 'log_file.txt'))
     print(colored(p, 'red'))
 
@@ -116,7 +122,8 @@ def main():
     else:
         print(colored('No checkpoint file at {}'.format(p['checkpoint']), 'blue'))
         start_epoch = 0
-        save_model_activations(p, analysis_dataloader, model, module_names, -1)
+        if len(module_names) > 0:
+            save_model_activations(p, analysis_dataloader, model, module_names, -1)
         save_model_predictions(p, val_dataloader, model)
         best_result = eval_all_results(p)
 
@@ -171,7 +178,7 @@ def main():
                     curr_result_subset[task_key] = \
                         {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
                          not (args.do_skip_jaccards and 'jaccard' in k)}
-                
+
             print('args.do_skip_jaccards', args.do_skip_jaccards)
             print(curr_result_subset.keys())
             print(curr_result_subset)
@@ -194,7 +201,7 @@ def main():
                 print('Save activations for best model')
                 save_model_activations(p, analysis_dataloader, model, module_names, -8351)
                 
-        if epoch % args.save_activations_freq == 0:
+        if epoch % args.save_activations_freq == 0 and len(module_names) > 0:
             save_model_activations(p, analysis_dataloader, model, module_names, epoch)
 
         # Checkpoint
