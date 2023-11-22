@@ -54,11 +54,11 @@ def main():
     p = create_config(args.config_env, args.config_exp)
 
     if fpath_module_names is None:
-        with open(args.fpath_module_names, 'r') as f:
-            module_names = [mn.rstrip('\n') for mn in f.readlines()]
-    else:
         print('No module names provided. No saving of activations.')
         module_names = []
+    else:
+        with open(args.fpath_module_names, 'r') as f:
+            module_names = [mn.rstrip('\n') for mn in f.readlines()]
 
     sys.stdout = Logger(os.path.join(p['output_dir'], 'log_file.txt'))
     print(colored(p, 'red'))
