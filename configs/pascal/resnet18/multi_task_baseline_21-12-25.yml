@@ -8,7 +8,6 @@ val_db_name: PASCALContext
 trBatch: 6
 valBatch: 6
 nworkers: 4
-suffix: 21-12-25
 
 # Database
 train_db_name: PASCALContext
