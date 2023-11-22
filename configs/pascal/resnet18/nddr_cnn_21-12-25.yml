@@ -1,6 +1,6 @@
 # Setup
-setup: multi_task_ndr
-suffix: 21-12-25
+setup: multi_task
+suffix: 21-12-25_ndr
 
 # Database
 train_db_name: PASCALContext
