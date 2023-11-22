@@ -53,7 +53,7 @@ def main():
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
 
-    if fpath_module_names is None:
+    if args.fpath_module_names is None:
         print('No module names provided. No saving of activations.')
         module_names = []
     else:
