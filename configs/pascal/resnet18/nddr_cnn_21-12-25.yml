@@ -1,5 +1,5 @@
 # Setup
-setup: multi_task
+setup: multi_task_ndr
 suffix: 21-12-25
 
 # Database
