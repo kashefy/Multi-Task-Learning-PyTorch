@@ -9,7 +9,10 @@
 import torch
 import collections
 import re
-from torch._six import string_classes, int_classes
+#from torch._six import string_classes, int_classes
+# for compatibility with torch >= 1.9
+int_classes = int
+string_classes = str
 
 _use_shared_memory = False
 r"""Whether to use shared memory in default_collate"""
