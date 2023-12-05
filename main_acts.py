@@ -46,6 +46,10 @@ parser.add_argument('--do_skip_jaccards',
                     action='store_true',
                     dest='do_skip_jaccards',
                     help='Skip saving jaccard keys')
+parser.add_argument('--source_weights',
+                    default=None,
+                    dest='source_weights',
+                    help='Path to weights')
 args = parser.parse_args()
 
 def main():
@@ -102,7 +106,12 @@ def main():
     print('Val transformations:')
     print(val_transforms)
     print('Analysis samples %d' % (len(analysis_dataset)))
-    
+
+    if args.source_weights:
+        print(colored('Initializing weights using {}'.format(args.source_weights), 'blue'))
+        checkpoint = torch.load(args.source_weights, map_location='cpu')
+        model.load_state_dict(checkpoint['model'], strict=True)
+
     # Resume from checkpoint
     if args.use_checkpoint_init:
         print(colored('Start from initial checkpoint {}'.format(p['checkpoint_init']), 'blue'))
