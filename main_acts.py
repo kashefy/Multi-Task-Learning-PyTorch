@@ -110,12 +110,12 @@ def main():
     if args.source_weights:
         print(colored('Initializing weights using {}'.format(args.source_weights), 'blue'))
         checkpoint = torch.load(args.source_weights, map_location='cpu')
-        weights = checkpoint.get('model', checkpoint)
+        weights_dict = checkpoint.get('model', checkpoint)
         # filter unnecessary keys
         model_dict = model.state_dict()
-        pretrained_dict = {k: v for k, v in weights.items() if
-                           (k in model_dict) and (model_dict[k].shape == weights[k].shape)}
-        model.load_state_dict(weights, strict=False)
+        weights_dict = {k: v for k, v in weights_dict.items() if
+                           (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
+        model.load_state_dict(weights_dict, strict=False)
 
     # Resume from checkpoint
     if args.use_checkpoint_init:
