@@ -109,6 +109,7 @@ def main():
     print("checkpoint_key", args.checkpoint_key)
     print(colored('Load from checkpoint {}'.format(p[args.checkpoint_key]), 'blue'))
     checkpoint = torch.load(p[args.checkpoint_key], map_location='cpu')
+    print('checkpoint keys', checkpoint.keys())
     # optimizer.load_state_dict(checkpoint['optimizer'])
     model.load_state_dict(checkpoint['model'])
     best_epoch = checkpoint['epoch']
