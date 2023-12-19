@@ -26,14 +26,18 @@ from termcolor import colored
 # Parser
 parser = argparse.ArgumentParser(description='Save activation files from checkpoint')
 parser.add_argument('--config_env',
+                    required=True,
                     help='Config file for the environment')
 parser.add_argument('--config_exp',
+                    required=True,
                     help='Config file for the experiment')
 parser.add_argument('--fpath_module_names',
                     dest='fpath_module_names',
+                    required=True,
                     help='File with module names')
 parser.add_argument('--subdir_out',
                     dest='subdir_out',
+                    required=True,
                     help='Set name of subdirectory')
 parser.add_argument('--checkpoint_key',
                     dest='checkpoint_key',
