@@ -10,9 +10,10 @@ import sys
 import torch
 
 from utils.config import create_config
-from utils.common_config import get_train_dataset, get_transformations, \
-    get_val_dataset, get_train_dataloader, get_val_dataloader, \
+from utils.common_config import get_transformations, \
+    get_val_dataset, get_val_dataloader, \
     get_analysis_dataset, get_analysis_dataloader, \
+    get_analysistrial_dataset, \
     get_optimizer, get_model, adjust_learning_rate, \
     get_criterion
 from utils.logger import Logger
