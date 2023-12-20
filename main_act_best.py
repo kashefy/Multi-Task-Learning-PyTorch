@@ -48,6 +48,10 @@ parser.add_argument('--do_skip_jaccards',
                     action='store_true',
                     dest='do_skip_jaccards',
                     help='Skip saving jaccard keys')
+parser.add_argument('--do_evaluation',
+                    action='store_true',
+                    dest='do_evaluation',
+                    help='Skip evaluation step.')
 args = parser.parse_args()
 
 
@@ -127,8 +131,8 @@ def main():
             fmod.write(layer + '\n')
 
     # Perform evaluation
-    do_evaluation = False
-    if do_evaluation:
+    print('Perform evaluation step?', args.do_evaluation)
+    if args.do_evaluation:
         print('Evaluate model from checkpoint')
         save_model_predictions(p, val_dataloader, model)
         curr_result = eval_all_results(p)
