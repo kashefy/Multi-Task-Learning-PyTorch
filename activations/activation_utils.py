@@ -30,7 +30,10 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
         act_savers_dict[mod_name] = as_obj
 
     print("No. of activation savers:", len(act_savers_dict))
-    
+
+    with open(os.path.join(save_activations_dir, 'print_model.txt'), 'w') as f:
+        f.write(str(model))
+
     for layer_name, m in model.named_modules():
         layer_name = layer_name.lstrip('module.')
         if layer_name in act_savers_dict:
