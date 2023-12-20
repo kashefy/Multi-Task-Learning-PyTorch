@@ -121,10 +121,11 @@ def main():
     checkpoint = torch.load(p[args.checkpoint_key], map_location='cpu')
     print('checkpoint keys', checkpoint.keys())
     # optimizer.load_state_dict(checkpoint['optimizer'])
-    model.load_state_dict(checkpoint['model'])
-    best_epoch = checkpoint['epoch']
+
+    model.load_state_dict(checkpoint.get('model', checkpoint))
+    best_epoch = checkpoint.get('epoch', -8351)
     print('Checkpoint is from epoch', best_epoch)
-    best_result = checkpoint['best_result']
+    # best_result = checkpoint['best_result']
     # print('best_result:', best_result)
 
     # Save current module names
