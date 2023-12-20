@@ -7,10 +7,12 @@ import torch
 from utils.utils import get_output, mkdir_if_missing
 from activations.activation_saver import ActivationSaver
 
+
 def save_filenames(fnames, fpath_dst):
     with open(fpath_dst, 'w') as h:
         for el in fnames:
             h.write(el + "\n")
+
 
 @torch.no_grad()
 def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fnames=True):
@@ -26,26 +28,30 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
         as_obj = ActivationSaver({'layer_name': mod_name,
                                   'save_subdir': os.path.join(save_activations_dir, mod_name),
                                   'epoch': epoch})
-        mkdir_if_missing(as_obj.save_subdir)
         act_savers_dict[mod_name] = as_obj
 
-    print("No. of activation savers:", len(act_savers_dict))
-
-    with open(os.path.join(save_activations_dir, 'print_model.txt'), 'w') as f:
+    with open(os.path.join(p['save_dir'], 'print_model.txt'), 'w') as f:
         f.write(str(model))
 
+    count_hooks = 0
     for layer_name, m in model.named_modules():
         layer_name = layer_name.lstrip('module.')
-        # print(layer_name, m)
+        print(layer_name, m)
         if layer_name in act_savers_dict:
-            # print('Getting activations for layer: %s' % layer_name)
+            print('Getting activations for layer: %s' % layer_name)
             as_obj = act_savers_dict[layer_name]
+            mkdir_if_missing(as_obj.save_subdir)
             # arguments:
             # model, input, output.
             # every time that an output is computed, this hook is called and the lambda is executed
             # as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_file(m)))
             # as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_append(m)))
             as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_h5(m)))
+            count_hooks += 1
+
+    print("No. of activation savers:", len(act_savers_dict))
+    print("No. of forward hooks:", count_hooks)
+
     num_batches = 0
     fn_samples = []
 
@@ -62,7 +68,7 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
         if epoch < 1 or do_save_fnames:
             # fn_batch = []
             # for jj in range(int(inputs.size()[0])):
-                # fn_batch.append(meta['image'][jj])
+            # fn_batch.append(meta['image'][jj])
             # fpath_fn_batch = os.path.join(save_activations_dir, 'fnames_epoch-%06d_batch-%04d.txt' % (epoch, ii))
             # save_filenames(fn_batch, fpath_fn_batch)
             fn_samples.extend([meta['image'][jj] for jj in range(int(inputs.size()[0]))])
@@ -72,7 +78,6 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
         fpath_fn_samples = os.path.join(save_activations_dir, 'fnames_epoch-%06d.txt' % epoch)
         save_filenames(fn_samples, fpath_fn_samples)
     # print('num_batches', num_batches)
-
 
     for key, value in act_savers_dict.items():
         # value.dump_to_file()
