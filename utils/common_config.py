@@ -288,6 +288,35 @@ def get_analysis_dataset(p, transforms):
 
     return database
 
+
+def get_analysistrial_dataset(p, transforms):
+    """ Return the analysis dataset """
+
+    db_name = p['analysistrial_db_name']
+    print('Preparing analysistrial loader for db: {}'.format(db_name))
+
+    if db_name == 'PASCALContext':
+        from data.pascal_context import PASCALContext
+        database = PASCALContext(split=['analysistrial'], transform=transforms, retname=True,
+                                 do_semseg='semseg' in p.TASKS.NAMES,
+                                 do_edge='edge' in p.TASKS.NAMES,
+                                 do_normals='normals' in p.TASKS.NAMES,
+                                 do_sal='sal' in p.TASKS.NAMES,
+                                 do_human_parts='human_parts' in p.TASKS.NAMES,
+                                 overfit=p['overfit'])
+
+    elif db_name == 'NYUD':
+        from data.nyud import NYUD_MT
+        database = NYUD_MT(split='analysistrial', transform=transforms, do_edge='edge' in p.TASKS.NAMES,
+                           do_semseg='semseg' in p.TASKS.NAMES,
+                           do_normals='normals' in p.TASKS.NAMES,
+                           do_depth='depth' in p.TASKS.NAMES, overfit=p['overfit'])
+
+    else:
+        raise NotImplemented("analysis_db_name: Choose among PASCALContext and NYUD")
+
+    return database
+
 def get_val_dataloader(p, dataset):
     """ Return the validation dataloader """
 
