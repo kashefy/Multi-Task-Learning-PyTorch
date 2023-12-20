@@ -69,16 +69,18 @@ def main():
     sys.stdout = Logger(os.path.join(p['output_dir'], 'log_file.txt'))
     print(colored(p, 'red'))
 
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
     # Get model
     print(colored('Retrieve model', 'blue'))
     model = get_model(p)
     model = torch.nn.DataParallel(model)
-    model = model.cuda()
+    model = model.to(device)
 
     # Get criterion
     print(colored('Get loss', 'blue'))
     criterion = get_criterion(p)
-    criterion.cuda()
+    criterion.to(device)
     print(criterion)
 
     # CUDNN
@@ -149,6 +151,7 @@ def main():
         base_name = p['val_db_name'] + '_' + 'test' + '_check'
         with open(os.path.join(p['save_dir'], base_name + '.json'), 'w') as f:
             json.dump({best_epoch: curr_result_subset}, f)
+
 
     print('Save activations from checkpoint')
     save_model_activations(p,

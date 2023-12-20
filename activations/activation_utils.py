@@ -36,6 +36,7 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
 
     for layer_name, m in model.named_modules():
         layer_name = layer_name.lstrip('module.')
+        # print(layer_name, m)
         if layer_name in act_savers_dict:
             # print('Getting activations for layer: %s' % layer_name)
             as_obj = act_savers_dict[layer_name]
@@ -47,10 +48,13 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
             as_obj.set_hook(m.register_forward_hook(as_obj.get_lambda_to_h5(m)))
     num_batches = 0
     fn_samples = []
+
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
     for ii, sample in enumerate(dat_loader):
         # if ii > 3:
         #     break
-        inputs, meta = sample['image'].cuda(non_blocking=True), sample['meta']
+        inputs, meta = sample['image'].to(device, non_blocking=True), sample['meta']
         img_size = (inputs.size(2), inputs.size(3))
         output = model(inputs)
         # print("Done saving activations for epoch=%d, batch=%d" % (epoch, ii))
