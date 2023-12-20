@@ -31,6 +31,8 @@ class MyPath(object):
             db_root = '/beegfs/scratch/kashefy/data/'
         elif hostname.startswith('node'):
             db_root = '/work/kashef/data/'
+        else:
+            db_root = '/home/kashefy/data/'
 
         db_names = {'PASCAL_MT', 'NYUD_MT'}
 

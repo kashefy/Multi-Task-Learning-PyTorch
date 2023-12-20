@@ -58,13 +58,22 @@ class ActivationSaver:
             #                       maxshape=max_shape)
         else:
             # using pytables
-            with tb.File(fpath_act, "a") as f:
-                arr = getattr(f.root, array_name)
-                arr.append(values)
-            # using h5py
-            # with h5py.File(fpath_act, 'a') as hf:
-            #     hf[array_name].resize((hf[array_name].shape[0] + values.shape[0]), axis=0)
-            #     hf[array_name][-values.shape[0]:] = values
+            try:
+                with tb.File(fpath_act, "a") as f:
+                    arr = getattr(f.root, array_name)
+                    if arr.ndim == values.ndim + 1:
+                        values = np.expand_dims(values, axis=0)
+                    # print('arr.shape', self.layer_name, arr.ndim, values.ndim, arr[:].shape, values.shape)
+                    arr.append(values)
+            except ValueError as ve:
+                print("Error while appending to layer %s:" % self.layer_name, ve)
+                # print('values.shape', values.shape)
+                # print('values.shape2', values.shape)
+                raise ve
+                # using h5py
+                # with h5py.File(fpath_act, 'a') as hf:
+                #     hf[array_name].resize((hf[array_name].shape[0] + values.shape[0]), axis=0)
+                #     hf[array_name][-values.shape[0]:] = values
         self.batch_count += 1
 
     def get_lambda_to_file(self, m):
