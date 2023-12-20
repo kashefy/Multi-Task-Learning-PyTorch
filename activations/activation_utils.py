@@ -28,6 +28,8 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
                                   'epoch': epoch})
         mkdir_if_missing(as_obj.save_subdir)
         act_savers_dict[mod_name] = as_obj
+
+    print("No. of activation savers:", len(act_savers_dict))
     
     for layer_name, m in model.named_modules():
         layer_name = layer_name.lstrip('module.')
