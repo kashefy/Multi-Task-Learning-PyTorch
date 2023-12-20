@@ -94,7 +94,10 @@ def main():
     # train_dataset = get_train_dataset(p, train_transforms)
     val_dataset = get_val_dataset(p, val_transforms)
     true_val_dataset = get_val_dataset(p, None)  # True validation dataset without reshape
-    analysis_dataset = get_analysis_dataset(p, val_transforms)  # reuse val_transforms for analysis
+    if 'analysistrial_db_name' in p.keys():
+        analysis_dataset = get_analysistrial_dataset(p, val_transforms)  # reuse val_transforms for analysis
+    else:
+        analysis_dataset = get_analysis_dataset(p, val_transforms)  # reuse val_transforms for analysis
     # train_dataloader = get_train_dataloader(p, train_dataset)
     val_dataloader = get_val_dataloader(p, val_dataset)
     analysis_dataloader = get_analysis_dataloader(p, analysis_dataset)
