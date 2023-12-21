@@ -30,13 +30,15 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
                                   'epoch': epoch})
         act_savers_dict[mod_name] = as_obj
 
-    with open(os.path.join(p['save_dir'], 'print_model.txt'), 'w') as f:
+    print('Save model description to {}'.format(epoch, save_activations_dir))
+    fp_print_model = os.path.join(p['save_dir'], 'print_model.txt')
+    with open(fp_print_model, 'w') as f:
         f.write(str(model))
 
     count_hooks = 0
     for layer_name, m in model.named_modules():
         layer_name = layer_name.lstrip('module.')
-        print(layer_name, m)
+        # print(layer_name, m)
         if layer_name in act_savers_dict:
             print('Getting activations for layer: %s' % layer_name)
             as_obj = act_savers_dict[layer_name]
