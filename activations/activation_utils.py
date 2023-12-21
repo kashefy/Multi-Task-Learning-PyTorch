@@ -86,4 +86,4 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
         # print("Cleaning up for %s at epoch=%d" % (key, value.epoch))
         value.cleanup()
 
-    print("Done saving activations at epoch=%d" % (epoch,))
+    print("Done saving activations at epoch=%d" % (epoch,), 'to', save_activations_dir)
