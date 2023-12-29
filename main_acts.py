@@ -96,16 +96,19 @@ def main():
     train_dataset = get_train_dataset(p, train_transforms)
     val_dataset = get_val_dataset(p, val_transforms)
     true_val_dataset = get_val_dataset(p, None) # True validation dataset without reshape
-    analysis_dataset = get_analysis_dataset(p, val_transforms) # reuse val_transforms for analysis
     train_dataloader = get_train_dataloader(p, train_dataset)
     val_dataloader = get_val_dataloader(p, val_dataset)
-    analysis_dataloader = get_analysis_dataloader(p, analysis_dataset)
     print('Train samples %d - Val samples %d' %(len(train_dataset), len(val_dataset)))
     print('Train transformations:')
     print(train_transforms)
     print('Val transformations:')
     print(val_transforms)
-    print('Analysis samples %d' % (len(analysis_dataset)))
+    if len(module_names) > 0:
+        analysis_dataset = get_analysis_dataset(p, val_transforms) # reuse val_transforms for analysis
+        analysis_dataloader = get_analysis_dataloader(p, analysis_dataset)
+        print('Analysis samples %d' % (len(analysis_dataset)))
+    else:
+        print('Analysis disabled.')
 
     if args.source_weights:
         print(colored('Initializing weights using {}'.format(args.source_weights), 'blue'))
