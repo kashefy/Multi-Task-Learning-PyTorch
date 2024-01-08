@@ -215,8 +215,6 @@ def main():
             if improves:
                 print('Save new best model')
                 torch.save(model.state_dict(), p['best_model'])
-                print('Save activations for best model')
-                save_model_activations(p, analysis_dataloader, model, module_names, -8351)
                 
         if epoch % args.save_activations_freq == 0 and len(module_names) > 0:
             save_model_activations(p, analysis_dataloader, model, module_names, epoch)
