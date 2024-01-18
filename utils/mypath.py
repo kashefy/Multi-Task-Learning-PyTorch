@@ -31,6 +31,8 @@ class MyPath(object):
             db_root = '/beegfs/scratch/kashefy/data/'
         elif hostname.startswith('node'):
             db_root = '/work/kashef/data/'
+        elif hostname.startswith('img'):
+            db_root = '/mydata/'
         else:
             db_root = '/home/kashefy/data/'
 
@@ -59,4 +61,6 @@ class MyPath(object):
             seism_root_dir = '/beegfs/scratch/kashefy/models/mtlpytorch/seism/'
         elif hostname.startswith('node'):
             seism_root_dir = '/work/kashef/models/mtlpytorch/seism/'
+        elif hostname.startswith('img'):
+            seism_root_dir = '/mysrc/seism/'
         return seism_root_dir
