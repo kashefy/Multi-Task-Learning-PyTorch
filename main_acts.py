@@ -33,6 +33,10 @@ parser.add_argument('--fpath_module_names',
                     dest='fpath_module_names',
                     default=None,
                     help='File with module names')
+parser.add_argument('--num_epochs',
+                    dest='num_epochs',
+                    default=0,
+                    help='Set number of epochs.')
 parser.add_argument('--save_activations_freq',
                     dest='save_activations_freq',
                     type=int,
@@ -161,7 +165,7 @@ def main():
     # Main loop
     print(colored('Starting main loop', 'blue'))
 
-    for epoch in range(start_epoch, p['epochs']):
+    for epoch in range(start_epoch, max(p['epochs'], args.num_epochs)):
         print(colored('Epoch %d/%d' %(epoch+1, p['epochs']), 'yellow'))
         print(colored('-'*10, 'yellow'))
 
