@@ -198,10 +198,10 @@ def main():
 
             curr_result_subset = {}
             for task_key in curr_result.keys():
-                print('task_key', task_key, 'curr_result[task_key].keys():', curr_result[task_key].keys())
                 if 'multi' in task_key:
                     curr_result_subset[task_key] = {task_key: curr_result[task_key]}
                 else:
+                    print('curr_result[', task_key, '].keys():', curr_result[task_key].keys())
                     curr_result_subset[task_key] = \
                         {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
                          not (args.do_skip_jaccards and 'jaccard' in k) and 'rec' not in k}
