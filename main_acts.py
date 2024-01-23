@@ -10,15 +10,15 @@ import sys
 import torch
 
 from utils.config import create_config
-from utils.common_config import get_train_dataset, get_transformations,\
-                                get_val_dataset, get_train_dataloader, get_val_dataloader,\
-                                get_analysis_dataset, get_analysis_dataloader,\
-                                get_optimizer, get_model, adjust_learning_rate,\
-                                get_criterion
+from utils.common_config import get_train_dataset, get_transformations, \
+    get_val_dataset, get_train_dataloader, get_val_dataloader, \
+    get_analysis_dataset, get_analysis_dataloader, \
+    get_optimizer, get_model, adjust_learning_rate, \
+    get_criterion
 from utils.logger import Logger
 from train.train_utils import train_vanilla
-from evaluation.evaluate_utils import validate_results, save_model_predictions,\
-                                    eval_all_results
+from evaluation.evaluate_utils import validate_results, save_model_predictions, \
+    eval_all_results
 from activations.activation_utils import save_model_activations
 
 from termcolor import colored
@@ -56,6 +56,7 @@ parser.add_argument('--source_weights',
                     help='Path to weights')
 args = parser.parse_args()
 
+
 def main():
     # Retrieve config file
     cv2.setNumThreads(0)
@@ -87,7 +88,7 @@ def main():
     print(criterion)
 
     # CUDNN
-    print(colored('Set CuDNN benchmark', 'blue')) 
+    print(colored('Set CuDNN benchmark', 'blue'))
     torch.backends.cudnn.benchmark = True
 
     # Optimizer
@@ -97,21 +98,21 @@ def main():
 
     # Dataset
     print(colored('Retrieve dataset', 'blue'))
-    
+
     # Transforms 
     train_transforms, val_transforms = get_transformations(p)
     train_dataset = get_train_dataset(p, train_transforms)
     val_dataset = get_val_dataset(p, val_transforms)
-    true_val_dataset = get_val_dataset(p, None) # True validation dataset without reshape
+    true_val_dataset = get_val_dataset(p, None)  # True validation dataset without reshape
     train_dataloader = get_train_dataloader(p, train_dataset)
     val_dataloader = get_val_dataloader(p, val_dataset)
-    print('Train samples %d - Val samples %d' %(len(train_dataset), len(val_dataset)))
+    print('Train samples %d - Val samples %d' % (len(train_dataset), len(val_dataset)))
     print('Train transformations:')
     print(train_transforms)
     print('Val transformations:')
     print(val_transforms)
     if len(module_names) > 0:
-        analysis_dataset = get_analysis_dataset(p, val_transforms) # reuse val_transforms for analysis
+        analysis_dataset = get_analysis_dataset(p, val_transforms)  # reuse val_transforms for analysis
         analysis_dataloader = get_analysis_dataloader(p, analysis_dataset)
         print('Analysis samples %d' % (len(analysis_dataset)))
     else:
@@ -124,7 +125,7 @@ def main():
         # filter unnecessary keys
         model_dict = model.state_dict()
         weights_dict = {k: v for k, v in weights_dict.items() if
-                           (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
+                        (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
         model.load_state_dict(weights_dict, strict=False)
 
     # Resume from checkpoint
@@ -161,13 +162,13 @@ def main():
     with open(os.path.join(p['output_dir'], 'module_names.txt'), 'w') as fmod:
         for layer, _ in model.named_modules():
             fmod.write(layer + '\n')
-            
+
     # Main loop
     print(colored('Starting main loop', 'blue'))
 
     for epoch in range(start_epoch, max(p['epochs'], args.num_epochs)):
-        print(colored('Epoch %d/%d' %(epoch+1, p['epochs']), 'yellow'))
-        print(colored('-'*10, 'yellow'))
+        print(colored('Epoch %d/%d' % (epoch + 1, p['epochs']), 'yellow'))
+        print(colored('-' * 10, 'yellow'))
 
         # Adjust lr
         lr = adjust_learning_rate(p, optimizer, epoch)
@@ -178,8 +179,9 @@ def main():
         eval_train = train_vanilla(p, train_dataloader, model, criterion, optimizer, epoch)
 
         # Evaluate
-            # Check if need to perform eval first
-        if p.get('eval_final_10_epochs_only', True): # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
+        # Check if need to perform eval first
+        if p.get('eval_final_10_epochs_only',
+                 True):  # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
             if epoch + 1 > p['epochs'] - 10:
                 eval_bool = True
             else:
@@ -207,7 +209,7 @@ def main():
             print('curr_result_subset:')
             print(curr_result_subset.keys())
             print(curr_result_subset)
-            
+
             base_name = p['val_db_name'] + '_' + 'val' + '_per-epoch'
             # base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
             if os.path.isfile(os.path.join(p['save_dir'], base_name + '.json')):
@@ -223,13 +225,13 @@ def main():
             if improves:
                 print('Save new best model')
                 torch.save(model.state_dict(), p['best_model'])
-                
+
         if epoch % args.save_activations_freq == 0 and len(module_names) > 0:
             save_model_activations(p, analysis_dataloader, model, module_names, epoch)
 
         # Checkpoint
         print('Checkpoint ...')
-        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(), 
+        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
                     'epoch': epoch + 1, 'best_result': best_result}, p['checkpoint'])
 
     # Evaluate best model at the end
@@ -237,6 +239,7 @@ def main():
     model.load_state_dict(torch.load(p['checkpoint'])['model'])
     save_model_predictions(p, val_dataloader, model)
     eval_stats = eval_all_results(p)
+
 
 if __name__ == "__main__":
     main()
