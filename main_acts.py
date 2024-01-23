@@ -179,7 +179,7 @@ def main():
 
         # Evaluate
             # Check if need to perform eval first
-        if 'eval_final_10_epochs_only' in p.keys() and p['eval_final_10_epochs_only']: # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
+        if p.get('eval_final_10_epochs_only', True): # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
             if epoch + 1 > p['epochs'] - 10:
                 eval_bool = True
             else:
