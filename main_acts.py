@@ -179,7 +179,7 @@ def main():
         eval_train = train_vanilla(p, train_dataloader, model, criterion, optimizer, epoch)
 
         # Evaluate
-        # Check if need to perform eval first
+        # Check if we need to perform eval first
         if p.get('eval_final_10_epochs_only',
                  True):  # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
             if epoch + 1 > p['epochs'] - 10:
@@ -224,7 +224,7 @@ def main():
 
             improves, best_result = validate_results(p, curr_result, best_result)
             if improves:
-                print('Save new best model')
+                print('Save new best model at epoch', epoch)
                 torch.save(model.state_dict(), p['best_model'])
 
         if epoch % args.save_activations_freq == 0 and len(module_names) > 0:
