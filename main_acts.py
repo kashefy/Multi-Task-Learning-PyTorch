@@ -62,6 +62,8 @@ def main():
     # Retrieve config file
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
+    # Override num epochs with arg
+    p['epochs'] = max(p['epochs'], args.num_epochs)
 
     if args.fpath_module_names is None:
         print('No module names provided. No saving of activations.')
@@ -167,7 +169,7 @@ def main():
     # Main loop
     print(colored('Starting main loop', 'blue'))
 
-    for epoch in range(start_epoch, max(p['epochs'], args.num_epochs)):
+    for epoch in range(start_epoch, p['epochs']):
         print(colored('Epoch %d/%d' % (epoch + 1, p['epochs']), 'yellow'))
         print(colored('-' * 10, 'yellow'))
 
