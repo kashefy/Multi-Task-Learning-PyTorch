@@ -35,6 +35,7 @@ parser.add_argument('--fpath_module_names',
                     help='File with module names')
 parser.add_argument('--num_epochs',
                     dest='num_epochs',
+                    type=int,
                     default=0,
                     help='Set number of epochs.')
 parser.add_argument('--save_activations_freq',
