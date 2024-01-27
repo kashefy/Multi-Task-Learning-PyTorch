@@ -63,7 +63,9 @@ def main():
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
     # Override num epochs with arg
+    print("p['epochs']", p['epochs'], args.num_epochs)
     p['epochs'] = max(p['epochs'], args.num_epochs)
+    print("Training set to", p['epochs'])
 
     if args.fpath_module_names is None:
         print('No module names provided. No saving of activations.')
@@ -145,6 +147,7 @@ def main():
         optimizer.load_state_dict(checkpoint['optimizer'])
         model.load_state_dict(checkpoint['model'])
         start_epoch = checkpoint['epoch']
+        print("checkpoint is from epoch=", start_epoch)
         best_result = checkpoint['best_result']
 
     else:
