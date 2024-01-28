@@ -63,7 +63,7 @@ def main():
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
     # Override num epochs with arg
-    print("p['epochs']", p['epochs'], args.num_epochs)
+    print("p['epochs']=", p['epochs'], 'args.num_epochs=', args.num_epochs)
     p['epochs'] = max(p['epochs'], args.num_epochs)
     print("Training set to", p['epochs'])
 
