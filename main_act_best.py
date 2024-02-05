@@ -70,6 +70,7 @@ def main():
     print(colored(p, 'red'))
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    print('Device set to: ', 'cuda' if torch.cuda.is_available() else 'cpu')
 
     # Get model
     print(colored('Retrieve model', 'blue'))

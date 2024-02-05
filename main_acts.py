@@ -10,15 +10,15 @@ import sys
 import torch
 
 from utils.config import create_config
-from utils.common_config import get_train_dataset, get_transformations,\
-                                get_val_dataset, get_train_dataloader, get_val_dataloader,\
-                                get_analysis_dataset, get_analysis_dataloader,\
-                                get_optimizer, get_model, adjust_learning_rate,\
-                                get_criterion
+from utils.common_config import get_train_dataset, get_transformations, \
+    get_val_dataset, get_train_dataloader, get_val_dataloader, \
+    get_analysis_dataset, get_analysis_dataloader, \
+    get_optimizer, get_model, adjust_learning_rate, \
+    get_criterion
 from utils.logger import Logger
 from train.train_utils import train_vanilla
-from evaluation.evaluate_utils import validate_results, save_model_predictions,\
-                                    eval_all_results
+from evaluation.evaluate_utils import validate_results, save_model_predictions, \
+    eval_all_results
 from activations.activation_utils import save_model_activations
 
 from termcolor import colored
@@ -33,6 +33,11 @@ parser.add_argument('--fpath_module_names',
                     dest='fpath_module_names',
                     default=None,
                     help='File with module names')
+parser.add_argument('--num_epochs',
+                    dest='num_epochs',
+                    type=int,
+                    default=0,
+                    help='Set number of epochs.')
 parser.add_argument('--save_activations_freq',
                     dest='save_activations_freq',
                     type=int,
@@ -52,10 +57,15 @@ parser.add_argument('--source_weights',
                     help='Path to weights')
 args = parser.parse_args()
 
+
 def main():
     # Retrieve config file
     cv2.setNumThreads(0)
     p = create_config(args.config_env, args.config_exp)
+    # Override num epochs with arg
+    print("p['epochs']=", p['epochs'], 'args.num_epochs=', args.num_epochs)
+    p['epochs'] = max(p['epochs'], args.num_epochs)
+    print("Training set to", p['epochs'])
 
     if args.fpath_module_names is None:
         print('No module names provided. No saving of activations.')
@@ -67,20 +77,23 @@ def main():
     sys.stdout = Logger(os.path.join(p['output_dir'], 'log_file.txt'))
     print(colored(p, 'red'))
 
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    print('Device set to: ', 'cuda' if torch.cuda.is_available() else 'cpu')
+
     # Get model
     print(colored('Retrieve model', 'blue'))
     model = get_model(p)
     model = torch.nn.DataParallel(model)
-    model = model.cuda()
+    model = model.to(device)
 
     # Get criterion
     print(colored('Get loss', 'blue'))
     criterion = get_criterion(p)
-    criterion.cuda()
+    criterion.to(device)
     print(criterion)
 
     # CUDNN
-    print(colored('Set CuDNN benchmark', 'blue')) 
+    print(colored('Set CuDNN benchmark', 'blue'))
     torch.backends.cudnn.benchmark = True
 
     # Optimizer
@@ -90,21 +103,21 @@ def main():
 
     # Dataset
     print(colored('Retrieve dataset', 'blue'))
-    
+
     # Transforms 
     train_transforms, val_transforms = get_transformations(p)
     train_dataset = get_train_dataset(p, train_transforms)
     val_dataset = get_val_dataset(p, val_transforms)
-    true_val_dataset = get_val_dataset(p, None) # True validation dataset without reshape
+    true_val_dataset = get_val_dataset(p, None)  # True validation dataset without reshape
     train_dataloader = get_train_dataloader(p, train_dataset)
     val_dataloader = get_val_dataloader(p, val_dataset)
-    print('Train samples %d - Val samples %d' %(len(train_dataset), len(val_dataset)))
+    print('Train samples %d - Val samples %d' % (len(train_dataset), len(val_dataset)))
     print('Train transformations:')
     print(train_transforms)
     print('Val transformations:')
     print(val_transforms)
     if len(module_names) > 0:
-        analysis_dataset = get_analysis_dataset(p, val_transforms) # reuse val_transforms for analysis
+        analysis_dataset = get_analysis_dataset(p, val_transforms)  # reuse val_transforms for analysis
         analysis_dataloader = get_analysis_dataloader(p, analysis_dataset)
         print('Analysis samples %d' % (len(analysis_dataset)))
     else:
@@ -117,7 +130,7 @@ def main():
         # filter unnecessary keys
         model_dict = model.state_dict()
         weights_dict = {k: v for k, v in weights_dict.items() if
-                           (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
+                        (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
         model.load_state_dict(weights_dict, strict=False)
 
     # Resume from checkpoint
@@ -134,6 +147,7 @@ def main():
         optimizer.load_state_dict(checkpoint['optimizer'])
         model.load_state_dict(checkpoint['model'])
         start_epoch = checkpoint['epoch']
+        print("checkpoint is from epoch=", start_epoch)
         best_result = checkpoint['best_result']
 
     else:
@@ -154,13 +168,13 @@ def main():
     with open(os.path.join(p['output_dir'], 'module_names.txt'), 'w') as fmod:
         for layer, _ in model.named_modules():
             fmod.write(layer + '\n')
-            
+
     # Main loop
     print(colored('Starting main loop', 'blue'))
 
     for epoch in range(start_epoch, p['epochs']):
-        print(colored('Epoch %d/%d' %(epoch+1, p['epochs']), 'yellow'))
-        print(colored('-'*10, 'yellow'))
+        print(colored('Epoch %d/%d' % (epoch + 1, p['epochs']), 'yellow'))
+        print(colored('-' * 10, 'yellow'))
 
         # Adjust lr
         lr = adjust_learning_rate(p, optimizer, epoch)
@@ -171,8 +185,9 @@ def main():
         eval_train = train_vanilla(p, train_dataloader, model, criterion, optimizer, epoch)
 
         # Evaluate
-            # Check if need to perform eval first
-        if 'eval_final_10_epochs_only' in p.keys() and p['eval_final_10_epochs_only']: # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
+        # Check if we need to perform eval first
+        if p.get('eval_final_10_epochs_only',
+                 True):  # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
             if epoch + 1 > p['epochs'] - 10:
                 eval_bool = True
             else:
@@ -186,20 +201,22 @@ def main():
             save_model_predictions(p, val_dataloader, model)
             curr_result = eval_all_results(p)
             print('curr_result.keys()', curr_result.keys())
-            curr_result_subset = {}
 
+            curr_result_subset = {}
             for task_key in curr_result.keys():
                 if 'multi' in task_key:
                     curr_result_subset[task_key] = {task_key: curr_result[task_key]}
                 else:
+                    print('curr_result[', task_key, '].keys():', curr_result[task_key].keys())
                     curr_result_subset[task_key] = \
                         {k: curr_result[task_key][k] for k in curr_result[task_key].keys() if
-                         not (args.do_skip_jaccards and 'jaccard' in k)}
+                         not (args.do_skip_jaccards and 'jaccard' in k) and 'rec' not in k}
 
             print('args.do_skip_jaccards', args.do_skip_jaccards)
+            print('curr_result_subset:')
             print(curr_result_subset.keys())
             print(curr_result_subset)
-            
+
             base_name = p['val_db_name'] + '_' + 'val' + '_per-epoch'
             # base_name = p['val_db_name'] + '_' + 'test' + '_epoch-%06d' % epoch
             if os.path.isfile(os.path.join(p['save_dir'], base_name + '.json')):
@@ -213,15 +230,15 @@ def main():
 
             improves, best_result = validate_results(p, curr_result, best_result)
             if improves:
-                print('Save new best model')
+                print('Save new best model at epoch', epoch)
                 torch.save(model.state_dict(), p['best_model'])
-                
+
         if epoch % args.save_activations_freq == 0 and len(module_names) > 0:
             save_model_activations(p, analysis_dataloader, model, module_names, epoch)
 
         # Checkpoint
         print('Checkpoint ...')
-        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(), 
+        torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
                     'epoch': epoch + 1, 'best_result': best_result}, p['checkpoint'])
 
     # Evaluate best model at the end
@@ -229,6 +246,7 @@ def main():
     model.load_state_dict(torch.load(p['checkpoint'])['model'])
     save_model_predictions(p, val_dataloader, model)
     eval_stats = eval_all_results(p)
+
 
 if __name__ == "__main__":
     main()
