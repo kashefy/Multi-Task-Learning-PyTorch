@@ -13,7 +13,7 @@ analysisBatch: 24
 analysis_nworkers: 1
 
 # Optimizer and scheduler
-epochs: 5
+epochs: 10
 optimizer: sgd
 optimizer_kwargs:
    lr: 0.005
