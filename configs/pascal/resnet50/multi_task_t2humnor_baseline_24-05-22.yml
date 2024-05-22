@@ -1,6 +1,6 @@
 # Setup
 setup: multi_task
-suffix: 24-05-22
+suffix: 24-05-22_t2humnor
 
 # Database
 train_db_name: PASCALContext
