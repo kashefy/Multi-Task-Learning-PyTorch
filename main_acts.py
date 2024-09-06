@@ -8,6 +8,7 @@ import cv2
 import os
 import sys
 import torch
+print("torch hub:", torch.hub.get_dir())
 
 from utils.config import create_config
 from utils.common_config import get_train_dataset, get_transformations, \
