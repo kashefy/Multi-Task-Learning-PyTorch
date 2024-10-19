@@ -44,6 +44,6 @@ loss_kwargs:
    loss_weights:
        semseg: 1.0
 #       human_parts: 2.0
-       sal: 5.0
+#       sal: 5.0
        edge: 50.0
        normals: 10.0
