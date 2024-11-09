@@ -1,6 +1,6 @@
 # Setup
 setup: multi_task
-suffix: 23-11-21_t3edgsemhum
+suffix: 24-10-18_t3edgsemsal_scratch
 
 # Database
 train_db_name: PASCALContext
@@ -38,8 +38,8 @@ head: deeplab
 # Tasks
 task_dictionary:
    include_semseg: True
-   include_human_parts: True
-   include_sal: False
+   include_human_parts: False
+   include_sal: True
    include_edge: True
    include_normals: False
    edge_w: 0.95
@@ -49,8 +49,8 @@ loss_kwargs:
    loss_scheme: baseline
    loss_weights:
        semseg: 1.0
-       human_parts: 2.0
-#       sal: 5.0
+#       human_parts: 2.0
+       sal: 5.0
        edge: 50.0
 #       normals: 10.0
 
