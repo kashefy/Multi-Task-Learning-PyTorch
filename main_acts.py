@@ -7,9 +7,9 @@ import json
 import cv2
 import os
 import sys
+from datetime import datetime
 import torch
 print("torch hub:", torch.hub.get_dir(), '.')
-
 from utils.config import create_config
 from utils.common_config import get_train_dataset, get_transformations, \
     get_val_dataset, get_train_dataloader, get_val_dataloader, \
@@ -173,6 +173,8 @@ def main():
     # Main loop
     print(colored('Starting main loop', 'blue'))
 
+    dt_start = datetime.now()
+
     for epoch in range(start_epoch, p['epochs']):
         print(colored('Epoch %d/%d' % (epoch + 1, p['epochs']), 'yellow'))
         print(colored('-' * 10, 'yellow'))
@@ -238,9 +240,13 @@ def main():
             save_model_activations(p, analysis_dataloader, model, module_names, epoch)
 
         # Checkpoint
-        print('Checkpoint ...')
+        print('Checkpoint at epoch', epoch, '...')
         torch.save({'optimizer': optimizer.state_dict(), 'model': model.state_dict(),
                     'epoch': epoch + 1, 'best_result': best_result}, p['checkpoint'])
+
+    dt_end = datetime.now()
+    dt_delta = dt_end - dt_start
+    print(start_epoch-p['epochs'], 'epochs in', dt_delta, '=', dt_delta.seconds, 'seconds. Throughput:', float(start_epoch-p['epochs'])/dt_delta.seconds, 'epoch/sec')
 
     # Evaluate best model at the end
     print(colored('Evaluating best model at the end', 'blue'))
