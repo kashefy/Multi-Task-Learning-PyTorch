@@ -246,7 +246,7 @@ def main():
 
     dt_end = datetime.now()
     dt_delta = dt_end - dt_start
-    print(start_epoch-p['epochs'], 'epochs in', dt_delta, '=', dt_delta.seconds, 'seconds. Throughput:', float(start_epoch-p['epochs'])/dt_delta.seconds, 'epoch/sec')
+    print(p['epochs']-start_epoch, 'epochs in', dt_delta, '=', dt_delta.seconds, 'seconds. Throughput:', float(p['epochs']-start_epoch)/dt_delta.seconds, 'epoch/sec')
 
     # Evaluate best model at the end
     print(colored('Evaluating best model at the end', 'blue'))
