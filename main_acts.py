@@ -56,6 +56,10 @@ parser.add_argument('--source_weights',
                     default=None,
                     dest='source_weights',
                     help='Path to weights')
+parser.add_argument('--do_eval_every_10_epochs',
+                    action='store_true',
+                    dest='eval_every_10_epochs',
+                    help='Run evaluation every 10 epochs.')
 args = parser.parse_args()
 
 
@@ -67,6 +71,7 @@ def main():
     print("p['epochs']=", p['epochs'], 'args.num_epochs=', args.num_epochs)
     p['epochs'] = max(p['epochs'], args.num_epochs)
     print("Training set to", p['epochs'])
+    p['eval_every_10_epochs'] = args.eval_every_10_epochs
 
     if args.fpath_module_names is None:
         print('No module names provided. No saving of activations.')
@@ -192,6 +197,12 @@ def main():
         if p.get('eval_final_10_epochs_only',
                  True):  # To speed up -> Avoid eval every epoch, and only test during final 10 epochs.
             if epoch + 1 > p['epochs'] - 10:
+                eval_bool = True
+            else:
+                eval_bool = False
+        elif p.get('eval_every_10_epochs',
+                   False):
+            if epoch % 10 == 0:
                 eval_bool = True
             else:
                 eval_bool = False
