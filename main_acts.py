@@ -263,7 +263,7 @@ def main():
     model.load_state_dict(torch.load(p['checkpoint'])['model'])
     save_model_predictions(p, val_dataloader, model)
     eval_stats = eval_all_results(p)
-    print(p['epochs']-start_epoch, 'epochs in', dt_delta, '=', dt_delta.seconds, 'seconds. Throughput:', float(p['epochs']-start_epoch)/dt_delta.seconds*3600, 'epoch/hr')
+    print(p['epochs']-start_epoch, 'epochs in', dt_delta, '=', dt_delta.total_seconds(), 'seconds. Throughput:', float(p['epochs']-start_epoch)/dt_delta.total_seconds()*3600, 'epoch/hr')
 
 if __name__ == "__main__":
     main()
