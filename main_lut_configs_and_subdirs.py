@@ -27,16 +27,17 @@ def main():
     # print('save_dir', p['save_dir'])
 
     with open(args.config_env, 'r') as h:
-        env = yaml.load(h)
+        env = yaml.safe_load(h)
         env_root_dir = env['root_dir']
 
     with open(args.config_exp, 'r') as h:
-        cfg = yaml.load(h)
+        cfg = yaml.safe_load(h)
         suffix = cfg['suffix']
         train_db_name = cfg['train_db_name']
         backbone = cfg['backbone']
 
     save_dir = os.path.join(env_root_dir, train_db_name, backbone, suffix)
+    print('save_dir', save_dir)
     flist_irdm = [str(f) for f in Path(save_dir).glob('**/input_rdm*.npy')]
     print("Found", len(flist_irdm), 'input_rdm files.')
 
