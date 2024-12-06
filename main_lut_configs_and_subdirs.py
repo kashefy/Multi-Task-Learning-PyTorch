@@ -17,6 +17,9 @@ parser.add_argument('--config_env',
 parser.add_argument('--config_exp',
                     required=True,
                     help='Config file for the experiment')
+parser.add_argument('--dir_out',
+                    required=True,
+                    help='Config file for the experiment')
 args = parser.parse_args()
 
 
@@ -25,6 +28,7 @@ def main():
     # p = create_config(args.config_env, args.config_exp)
     # Amend savedir
     # print('save_dir', p['save_dir'])
+    os.mkdir(args.dir_out)
 
     with open(args.config_env, 'r') as h:
         env = yaml.safe_load(h)
@@ -57,6 +61,8 @@ def main():
                        },
                        index=[0])
 
+    fp_out = os.path.join(args.dir_out, 'cfg_savedir_map.csv')
+    df.to_csv(fp_out, index=False, header=True)
 
     sys.exit(0)
 
