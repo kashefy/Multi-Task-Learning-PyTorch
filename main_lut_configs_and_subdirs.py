@@ -32,11 +32,11 @@ def main():
 
     with open(args.config_exp, 'r') as h:
         cfg = yaml.safe_load(h)
-        suffix = cfg['suffix']
+        model_name = '_'.join([cfg['setup'], cfg['suffix']])
         train_db_name = cfg['train_db_name']
         backbone = cfg['backbone']
 
-    save_dir = os.path.join(env_root_dir, train_db_name, backbone, suffix)
+    save_dir = os.path.join(env_root_dir, train_db_name, backbone, model_name)
     print('save_dir', save_dir)
     flist_irdm = [str(f) for f in Path(save_dir).glob('**/input_rdm*.npy')]
     print("Found", len(flist_irdm), 'input_rdm files.')
