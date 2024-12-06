@@ -28,7 +28,8 @@ def main():
     # p = create_config(args.config_env, args.config_exp)
     # Amend savedir
     # print('save_dir', p['save_dir'])
-    os.mkdir(args.dir_out)
+    if not os.path.isdir(args.dir_out):
+        os.mkdir(args.dir_out)
 
     with open(args.config_env, 'r') as h:
         env = yaml.safe_load(h)
