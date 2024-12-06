@@ -28,24 +28,22 @@ def main():
 
     with open(args.config_env, 'r') as h:
         env = yaml.load(h)
-        env_root = env['root']
+        env_root_dir = env['root_dir']
 
     with open(args.config_exp, 'r') as h:
         cfg = yaml.load(h)
         suffix = cfg['suffix']
         train_db_name = cfg['train_db_name']
-        if train_db_name == 'PASCALContext':
-            train_db_name_short = 'pascal'
         backbone = cfg['backbone']
 
-    save_dir = os.path.join(env_root, train_db_name_short, backbone, suffix)
+    save_dir = os.path.join(env_root_dir, train_db_name, backbone, suffix)
     flist_irdm = [str(f) for f in Path(save_dir).glob('**/input_rdm*.npy')]
     print("Found", len(flist_irdm), 'input_rdm files.')
 
     df = pd.DataFrame({'save_dir': save_dir,
                        'config_exp': args.config_exp,
                        'backbone': backbone,
-                       'train_db_name_short': train_db_name_short,
+                       'train_db_name': train_db_name,
                        'num_irdm': len(flist_irdm),
                        },
                        index=[0])
