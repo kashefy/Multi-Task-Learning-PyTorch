@@ -46,7 +46,7 @@ def main():
     print("Found", len(flist_irdm), 'input_rdm files.')
     save_dir_sub = os.path.join(train_db_name, backbone, model_name)
     print('save_dir_sub', save_dir_sub)
-    flist_irdm = [str(f) for f in Path('.').glob('**/*%s*/input_rdm*.npy' % save_dir_sub)]
+    flist_irdm = [str(f) for f in Path('.').glob('**/*%s*/**/input_rdm*.npy' % save_dir_sub)]
     print("Found", len(flist_irdm), 'input_rdm files.')
 
     df = pd.DataFrame({'save_dir': save_dir,
