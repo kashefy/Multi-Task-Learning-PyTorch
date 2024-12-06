@@ -32,7 +32,11 @@ def main():
 
     with open(args.config_exp, 'r') as h:
         cfg = yaml.safe_load(h)
-        model_name = '_'.join([cfg['setup'], cfg['suffix']])
+        cfg_setup = cfg['setup']
+        if 'multi' in cfg_setup:
+            model_name = '_'.join([cfg_setup, cfg['model'], cfg['suffix']])
+        else:
+            model_name = '_'.join([cfg_setup, cfg['suffix']])
         train_db_name = cfg['train_db_name']
         backbone = cfg['backbone']
 
