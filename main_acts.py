@@ -85,6 +85,8 @@ def main():
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print('Device set to: ', 'cuda' if torch.cuda.is_available() else 'cpu')
+    if torch.cuda.is_available():
+        [print(torch.cuda.get_device_properties(i).name) for i in range(torch.cuda.device_count())]
 
     # Get model
     print(colored('Retrieve model', 'blue'))
