@@ -42,7 +42,7 @@ def get_backbone(p):
         raise NotImplementedError
 
     if p['backbone_kwargs']['dilated']: # Add dilated convolutions
-        assert(p['backbone'] in ['resnet18', 'resnet50'])
+        assert(p['backbone'] in ['resnet18', 'resnet34', 'resnet50'])
         from models.resnet_dilated import ResnetDilated
         backbone = ResnetDilated(backbone)
 
