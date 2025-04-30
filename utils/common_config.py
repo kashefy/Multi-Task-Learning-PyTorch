@@ -22,6 +22,11 @@ def get_backbone(p):
         from models.resnet import resnet18
         backbone = resnet18(p['backbone_kwargs']['pretrained'])
         backbone_channels = 512
+
+    elif p['backbone'] == 'resnet34':
+        from models.resnet import resnet34
+        backbone = resnet34(p['backbone_kwargs']['pretrained'])
+        backbone_channels = 512
     
     elif p['backbone'] == 'resnet50':
         from models.resnet import resnet50
