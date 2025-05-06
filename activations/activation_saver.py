@@ -47,7 +47,7 @@ class ActivationSaver:
                 if flat is None:
                     flat = el
                 else:
-                    flat = np.vstack((flat, el))
+                    flat = np.concatenate((flat, el), axis=1)
             if flat is not None:
                 values = flat
                 print(values.shape)
