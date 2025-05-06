@@ -83,7 +83,8 @@ class ActivationSaver:
         return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
 
     def get_lambda_to_h5(self, m):
-        return lambda m, in_, out_: self.to_h5(out_.cpu().data.numpy().squeeze())
+        return lambda m, in_, out_: [el.cpu().data.numpy().shape for el in out_] if isinstance(out_, list) else self.to_h5(out_.cpu().data.numpy().squeeze())
+        # return lambda m, in_, out_: self.to_h5(out_.cpu().data.numpy().squeeze())
 
     def set_hook(self, handle):
         self.handle = handle
