@@ -13,6 +13,7 @@ class ActivationSaver:
         self.handle = None
         self.activations = []
         self.batch_count = 0
+        self.flatten = params.get('flatten', False)
 
     def append(self, acts):
         self.activations.append(acts)
@@ -37,8 +38,19 @@ class ActivationSaver:
 
     def to_h5(self, values):
         if isinstance(values, list):
+            flat = None
             for el in values:
-                print(el.shape)
+                el = el.cpu().data.numpy()
+                print('el.shape', el.shape)
+                if self.flatten:
+                    el = el.reshape(el.shape[0], -1)
+                if flat is None:
+                    flat = el
+                else:
+                    flat = np.vstack((flat, el))
+            if flat is not None:
+                values = flat
+                print(values.shape)
         else:
             values = values.cpu().data.numpy().squeeze()
 
