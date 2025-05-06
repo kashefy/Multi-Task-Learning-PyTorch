@@ -36,6 +36,12 @@ class ActivationSaver:
         self.batch_count += 1
 
     def to_h5(self, values):
+        if isinstance(values, list):
+            for el in values:
+                print(el.shape)
+        else:
+            values = values.cpu().data.numpy().squeeze()
+
         # print(self.layer_name, 'batch_count', self.batch_count)
         array_name = 'values'
         fpath_act = os.path.join(self.save_subdir, 'activations_epoch-%06d.h5' % self.epoch)
@@ -83,7 +89,7 @@ class ActivationSaver:
         return lambda m, in_, out_: self.append(out_.cpu().data.numpy().squeeze())
 
     def get_lambda_to_h5(self, m):
-        return lambda m, in_, out_: [el.cpu().data.numpy().shape for el in out_] if isinstance(out_, list) else self.to_h5(out_.cpu().data.numpy().squeeze())
+        return lambda m, in_, out_: self.to_h5(out_)
         # return lambda m, in_, out_: self.to_h5(out_.cpu().data.numpy().squeeze())
 
     def set_hook(self, handle):
