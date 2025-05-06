@@ -27,7 +27,8 @@ def save_model_activations(p, dat_loader, model, module_names, epoch, do_save_fn
     for mod_name in module_names:
         as_obj = ActivationSaver({'layer_name': mod_name,
                                   'save_subdir': os.path.join(save_activations_dir, mod_name),
-                                  'epoch': epoch})
+                                  'epoch': epoch,
+                                  'flatten': p.get('analysis_flatten', False)})
         act_savers_dict[mod_name] = as_obj
 
     print('Save model description to {}'.format(epoch, save_activations_dir))
