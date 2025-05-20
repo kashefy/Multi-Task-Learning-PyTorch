@@ -14,6 +14,7 @@ import cv2
 
 import numpy as np
 import scipy.io as sio
+from scipy.io.matlab._miobase import MatReadError
 import torch.utils.data as data
 from PIL import Image
 from skimage.morphology import thin
@@ -346,7 +347,14 @@ class PASCALContext(data.Dataset):
         _tmp = np.array(Image.open(self.normals[index])).astype(np.float32)
         _tmp = 2.0 * _tmp / 255.0 - 1.0
 
-        labels = sio.loadmat(os.path.join(self.root, 'pascal-context', 'trainval', self.im_ids[index] + '.mat'))
+        fp = os.path.join(self.root, 'pascal-context', 'trainval', self.im_ids[index] + '.mat')
+
+        try:
+            labels = sio.loadmat(fp)
+        except MatReadError as e:
+            print(f"Error loading MAT file: {fp}")
+            raise e  # Re-raise the error after printing the file path
+        
         labels = labels['LabelMap']
 
         _normals = np.zeros(_tmp.shape, dtype=float)
