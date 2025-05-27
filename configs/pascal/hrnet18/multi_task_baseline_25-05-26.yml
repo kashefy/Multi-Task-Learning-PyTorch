@@ -12,6 +12,7 @@ nworkers: 4
 analysis_db_name: PASCALContext
 analysisBatch: 24
 analysis_nworkers: 1
+analysis_flatten: True
 
 # Optimizer and scheduler
 epochs: 20
