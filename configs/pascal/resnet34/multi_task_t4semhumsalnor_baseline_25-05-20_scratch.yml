@@ -5,7 +5,7 @@ suffix: 25-05-20_t4semhumsalnor_scratch
 # Database
 train_db_name: PASCALContext
 val_db_name: PASCALContext
-trBatch: 12
+trBatch: 8
 valBatch: 12
 nworkers: 4
 
