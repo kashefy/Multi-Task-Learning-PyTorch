@@ -186,7 +186,7 @@ def main():
 
     if p.get('do_freeze_backbone', False):
         print('Freeze backbone...')
-        for name, param in model.layer_name.parameters():  # Replace 'layer_name' with actual layer
+        for name, param in model.named_parameters():
             if 'backbone' in name:
                 param.requires_grad = False
             print(name, param.requires_grad)
