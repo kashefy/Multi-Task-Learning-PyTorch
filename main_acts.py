@@ -184,7 +184,7 @@ def main():
         for layer, _ in model.named_modules():
             fmod.write(layer + '\n')
 
-    if p['do_freeze_backbone']:
+    if p.get('do_freeze_backbone', False):
         print('Freeze backbone...')
         for name, param in model.layer_name.parameters():  # Replace 'layer_name' with actual layer
             if 'backbone' in name:
