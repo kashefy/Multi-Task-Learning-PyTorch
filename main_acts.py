@@ -139,6 +139,13 @@ def main():
         model_dict = model.state_dict()
         weights_dict = {k: v for k, v in weights_dict.items() if
                         (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
+
+        model_keys = set(model_dict.keys())
+        checkpoint_keys = set(checkpoint["state_dict"].keys())
+
+        print("Missing layers (Not in checkpoint):", model_keys - checkpoint_keys)
+        print("Unexpected layers (In checkpoint but not in model):", checkpoint_keys - model_keys)
+
         model.load_state_dict(weights_dict, strict=False)
 
     # Resume from checkpoint
@@ -176,6 +183,15 @@ def main():
     with open(os.path.join(p['output_dir'], 'module_names.txt'), 'w') as fmod:
         for layer, _ in model.named_modules():
             fmod.write(layer + '\n')
+
+    if p['do_freeze_backbone']:
+        print('Freeze backbone...')
+        for name, param in model.layer_name.parameters():  # Replace 'layer_name' with actual layer
+            if 'backbone' in name:
+                param.requires_grad = False
+            print(name, param.requires_grad)
+    else:
+        print('Further optimize backbone')
 
     # Main loop
     print(colored('Starting main loop', 'blue'))
