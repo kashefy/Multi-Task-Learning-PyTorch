@@ -1,6 +1,6 @@
 # Setup
 setup: single_task
-suffix: 23-12-05_from_edge
+suffix: 25-05-28_from_24-11-05_t4edgsemsalnor
 
 # Database
 train_db_name: PASCALContext
