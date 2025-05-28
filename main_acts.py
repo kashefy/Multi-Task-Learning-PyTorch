@@ -141,7 +141,7 @@ def main():
                         (k in model_dict) and (model_dict[k].shape == weights_dict[k].shape)}
 
         model_keys = set(model_dict.keys())
-        checkpoint_keys = set(checkpoint["state_dict"].keys())
+        checkpoint_keys = set(checkpoint.keys())
 
         print("Missing layers (Not in checkpoint):", model_keys - checkpoint_keys)
         print("Unexpected layers (In checkpoint but not in model):", checkpoint_keys - model_keys)
