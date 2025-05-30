@@ -27,7 +27,7 @@ backbone_kwargs:
    pretrained: True
    dilated: True
 head: deeplab
-do_freeze_backbone: True
+do_freeze_backbone: False
 
 # Tasks
 task_dictionary:
