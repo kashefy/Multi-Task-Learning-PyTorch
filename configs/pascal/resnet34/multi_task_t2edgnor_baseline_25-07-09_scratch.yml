@@ -1,0 +1,49 @@
+# Setup
+setup: multi_task
+suffix: 25-07-09_t2edgnor_scratch
+
+# Database
+train_db_name: PASCALContext
+val_db_name: PASCALContext
+trBatch: 12
+valBatch: 12
+nworkers: 4
+
+analysis_db_name: PASCALContext
+analysisBatch: 24
+analysis_nworkers: 1
+
+# Optimizer and scheduler
+epochs: 10
+optimizer: adam
+optimizer_kwargs:
+   lr: 0.0001
+   weight_decay: 0.0001
+scheduler: poly
+
+# Model
+model: baseline
+backbone: resnet34
+backbone_kwargs:
+   pretrained: False
+   dilated: True
+head: deeplab
+
+# Tasks
+task_dictionary:
+   include_semseg: False
+   include_human_parts: False
+   include_sal: False
+   include_edge: True
+   include_normals: True
+   edge_w: 0.95
+
+# Loss kwargs
+loss_kwargs:
+   loss_scheme: baseline
+   loss_weights:
+#       semseg: 1.0
+#       human_parts: 2.0
+#       sal: 5.0
+       edge: 50.0
+       normals: 10.0
