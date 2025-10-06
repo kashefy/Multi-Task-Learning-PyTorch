@@ -1,0 +1,50 @@
+# Setup
+setup: multi_task
+suffix: 25-10-06_t3humsalnor
+
+# Database
+train_db_name: PASCALContext
+val_db_name: PASCALContext
+trBatch: 8
+valBatch: 8
+nworkers: 4
+
+analysis_db_name: PASCALContext
+analysisBatch: 24
+analysis_nworkers: 1
+analysis_flatten: True
+
+# Optimizer and scheduler
+epochs: 10
+optimizer: adam
+optimizer_kwargs:
+   lr: 0.0001
+   weight_decay: 0.0001
+scheduler: poly
+
+# Model
+model: baseline
+backbone: hrnet_w18
+backbone_kwargs:
+   pretrained: True
+   dilated: False
+head: hrnet
+
+# Tasks
+task_dictionary:
+   include_semseg: False
+   include_human_parts: True
+   include_sal: True
+   include_edge: False
+   include_normals: True
+   edge_w: 0.95
+
+# Loss kwargs
+loss_kwargs:
+   loss_scheme: baseline
+   loss_weights:
+#       semseg: 1.0
+       human_parts: 2.0
+       sal: 5.0
+#       edge: 50.0
+       normals: 10.0
