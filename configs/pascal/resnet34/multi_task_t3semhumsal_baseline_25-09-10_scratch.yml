@@ -1,6 +1,6 @@
 # Setup
 setup: multi_task
-suffix: 25-09-05_t3semhumsal_scratch
+suffix: 25-09-10_t3semhumsal_scratch
 
 # Database
 train_db_name: PASCALContext
